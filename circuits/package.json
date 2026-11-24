@@ -1,0 +1,16 @@
+{
+  "name": "@blindspot/circuits",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Circom withdraw circuit, dev trusted setup and verification key export",
+  "scripts": {
+    "build": "bash scripts/build.sh",
+    "setup:dev": "bash scripts/setup-dev.sh"
+  },
+  "dependencies": {
+    "circomlib": "^2.0.5"
+  },
+  "devDependencies": {
+    "snarkjs": "^0.7.5"
+  }
+}
