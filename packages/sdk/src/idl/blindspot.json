@@ -1,0 +1,1381 @@
+{
+  "address": "7u1w2TZSbg71inu34q2rp5ZwriBwifJ5MAGxCjZbbsa5",
+  "metadata": {
+    "name": "blindspot",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Blindspot screened privacy pool"
+  },
+  "instructions": [
+    {
+      "name": "approve_deposit",
+      "docs": [
+        "IX-03"
+      ],
+      "discriminator": [
+        205,
+        226,
+        50,
+        240,
+        111,
+        38,
+        140,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "screener",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "relations": [
+            "deposit"
+          ]
+        },
+        {
+          "name": "deposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "deposit.commitment",
+                "account": "Deposit"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "decline_deposit",
+      "docs": [
+        "IX-04"
+      ],
+      "discriminator": [
+        132,
+        20,
+        120,
+        251,
+        211,
+        47,
+        80,
+        4
+      ],
+      "accounts": [
+        {
+          "name": "screener",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "relations": [
+            "deposit"
+          ]
+        },
+        {
+          "name": "deposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "deposit.commitment",
+                "account": "Deposit"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "deposit",
+      "docs": [
+        "IX-02"
+      ],
+      "discriminator": [
+        242,
+        35,
+        198,
+        137,
+        82,
+        225,
+        242,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool"
+        },
+        {
+          "name": "deposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "arg",
+                "path": "commitment"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer_token",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "commitment",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize_pool",
+      "docs": [
+        "IX-01"
+      ],
+      "discriminator": [
+        95,
+        180,
+        10,
+        172,
+        84,
+        174,
+        232,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              },
+              {
+                "kind": "arg",
+                "path": "deposit_amount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "deposit_amount",
+          "type": "u64"
+        },
+        {
+          "name": "max_relayer_fee",
+          "type": "u64"
+        },
+        {
+          "name": "pending_timeout",
+          "type": "i64"
+        },
+        {
+          "name": "screener",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "reclaim_deposit",
+      "docs": [
+        "IX-06"
+      ],
+      "discriminator": [
+        222,
+        204,
+        95,
+        219,
+        219,
+        250,
+        177,
+        33
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "signer": true,
+          "relations": [
+            "deposit"
+          ]
+        },
+        {
+          "name": "pool",
+          "relations": [
+            "deposit"
+          ]
+        },
+        {
+          "name": "deposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "deposit.commitment",
+                "account": "Deposit"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer_token",
+          "writable": true
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_screener",
+      "docs": [
+        "IX-07"
+      ],
+      "discriminator": [
+        38,
+        104,
+        116,
+        72,
+        40,
+        251,
+        203,
+        218
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "new_screener",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "withdraw",
+      "docs": [
+        "IX-05"
+      ],
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "relayer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "nullifier",
+          "docs": [
+            "Created here; fails if it already exists. Track A: check emptiness first so the",
+            "error is NoteAlreadySpent (REQ-29) instead of the system \"already in use\" error."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  117,
+                  108,
+                  108,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "arg",
+                "path": "nullifier_hash"
+              }
+            ]
+          }
+        },
+        {
+          "name": "recipient"
+        },
+        {
+          "name": "recipient_token",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "recipient"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "relayer_token",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "relayer"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "proof_a",
+          "type": {
+            "array": [
+              "u8",
+              64
+            ]
+          }
+        },
+        {
+          "name": "proof_b",
+          "type": {
+            "array": [
+              "u8",
+              128
+            ]
+          }
+        },
+        {
+          "name": "proof_c",
+          "type": {
+            "array": [
+              "u8",
+              64
+            ]
+          }
+        },
+        {
+          "name": "root",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "nullifier_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "fee",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Deposit",
+      "discriminator": [
+        148,
+        146,
+        121,
+        66,
+        207,
+        173,
+        21,
+        227
+      ]
+    },
+    {
+      "name": "Nullifier",
+      "discriminator": [
+        18,
+        56,
+        142,
+        165,
+        181,
+        158,
+        187,
+        133
+      ]
+    },
+    {
+      "name": "Pool",
+      "discriminator": [
+        241,
+        154,
+        109,
+        4,
+        17,
+        177,
+        109,
+        188
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "DepositApproved",
+      "discriminator": [
+        229,
+        217,
+        230,
+        247,
+        42,
+        220,
+        160,
+        243
+      ]
+    },
+    {
+      "name": "DepositDeclined",
+      "discriminator": [
+        190,
+        97,
+        74,
+        126,
+        70,
+        233,
+        246,
+        123
+      ]
+    },
+    {
+      "name": "DepositMade",
+      "discriminator": [
+        210,
+        201,
+        130,
+        183,
+        244,
+        203,
+        155,
+        199
+      ]
+    },
+    {
+      "name": "DepositRefunded",
+      "discriminator": [
+        182,
+        155,
+        48,
+        105,
+        176,
+        178,
+        212,
+        215
+      ]
+    },
+    {
+      "name": "ScreenerChanged",
+      "discriminator": [
+        30,
+        77,
+        163,
+        72,
+        141,
+        36,
+        43,
+        153
+      ]
+    },
+    {
+      "name": "Withdrawal",
+      "discriminator": [
+        6,
+        187,
+        215,
+        71,
+        92,
+        85,
+        90,
+        83
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "ZeroDepositAmount",
+      "msg": "Deposit amount must be greater than zero"
+    },
+    {
+      "code": 6001,
+      "name": "FeeNotBelowDepositAmount",
+      "msg": "Maximum relayer fee must be less than the deposit amount"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidPendingTimeout",
+      "msg": "Pending timeout must be greater than zero"
+    },
+    {
+      "code": 6003,
+      "name": "PoolAlreadyExists",
+      "msg": "A pool already exists for this token and deposit amount"
+    },
+    {
+      "code": 6004,
+      "name": "UnsupportedTokenProgram",
+      "msg": "Only classic SPL tokens are supported"
+    },
+    {
+      "code": 6005,
+      "name": "DepositAlreadyExists",
+      "msg": "This commitment has already been deposited"
+    },
+    {
+      "code": 6006,
+      "name": "InvalidCommitment",
+      "msg": "Commitment must be a non-zero element of the BN254 scalar field"
+    },
+    {
+      "code": 6007,
+      "name": "WrongMint",
+      "msg": "Payer's token does not match the pool's token"
+    },
+    {
+      "code": 6008,
+      "name": "InsufficientFunds",
+      "msg": "Payer holds less than the deposit amount"
+    },
+    {
+      "code": 6009,
+      "name": "NotScreener",
+      "msg": "Only the pool's screener may do this"
+    },
+    {
+      "code": 6010,
+      "name": "DepositNotPending",
+      "msg": "Deposit is not pending"
+    },
+    {
+      "code": 6011,
+      "name": "ApprovedSetFull",
+      "msg": "The approved set is full"
+    },
+    {
+      "code": 6012,
+      "name": "InvalidProof",
+      "msg": "Proof does not verify"
+    },
+    {
+      "code": 6013,
+      "name": "UnknownRoot",
+      "msg": "Approved-set version is not among the latest 30"
+    },
+    {
+      "code": 6014,
+      "name": "NoteAlreadySpent",
+      "msg": "This note has already been spent"
+    },
+    {
+      "code": 6015,
+      "name": "FeeTooHigh",
+      "msg": "Relayer fee is above the pool's maximum"
+    },
+    {
+      "code": 6016,
+      "name": "NonCanonicalPublicInput",
+      "msg": "A public input is not below the field modulus"
+    },
+    {
+      "code": 6017,
+      "name": "WrongRecipientAccount",
+      "msg": "Payment account does not belong to the recipient named in the proof"
+    },
+    {
+      "code": 6018,
+      "name": "NotDepositPayer",
+      "msg": "Only the deposit's payer may reclaim it"
+    },
+    {
+      "code": 6019,
+      "name": "DepositApproved",
+      "msg": "Approved deposits cannot be reclaimed"
+    },
+    {
+      "code": 6020,
+      "name": "PendingTimeoutNotPassed",
+      "msg": "Pending timeout has not passed"
+    },
+    {
+      "code": 6021,
+      "name": "DepositAlreadyRefunded",
+      "msg": "Deposit has already been refunded"
+    },
+    {
+      "code": 6022,
+      "name": "NotAdmin",
+      "msg": "Only the pool's admin may do this"
+    },
+    {
+      "code": 6023,
+      "name": "NotImplemented",
+      "msg": "Instruction not implemented yet"
+    }
+  ],
+  "types": [
+    {
+      "name": "Deposit",
+      "docs": [
+        "PDA [\"deposit\", pool, commitment].",
+        "Created by IX-02; changed by IX-03, IX-04 and IX-06. Never touched by IX-05 (REQ-46)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "payer",
+            "type": "pubkey"
+          },
+          {
+            "name": "commitment",
+            "docs": [
+              "BN254 field element, big-endian."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "DepositStatus"
+              }
+            }
+          },
+          {
+            "name": "created_at",
+            "docs": [
+              "Unix timestamp from the Clock sysvar."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "leaf_index",
+            "docs": [
+              "Position in the approved set; UNAPPROVED_LEAF until approved."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DepositApproved",
+      "docs": [
+        "Emitted by IX-03. The indexer rebuilds the tree from these, in leaf_index order."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "leaf_index",
+            "type": "u32"
+          },
+          {
+            "name": "root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "DepositDeclined",
+      "docs": [
+        "Emitted by IX-04."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "DepositMade",
+      "docs": [
+        "Emitted by IX-02. The screening service watches for it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "payer",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DepositRefunded",
+      "docs": [
+        "Emitted by IX-06."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "payer",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DepositStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Approved"
+          },
+          {
+            "name": "Declined"
+          },
+          {
+            "name": "Refunded"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Nullifier",
+      "docs": [
+        "PDA [\"nullifier\", pool, nullifier_hash].",
+        "Created by IX-05; never changed or closed. Its existence means the note is spent (REQ-24, REQ-29)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pool",
+      "docs": [
+        "PDA [\"pool\", mint, deposit_amount (u64 LE)].",
+        "Created by IX-01; changed by IX-03, IX-05 and IX-07."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "screener",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "deposit_amount",
+            "docs": [
+              "Token base units. Never changes after creation (REQ-47)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "max_relayer_fee",
+            "docs": [
+              "Token base units, always < deposit_amount."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "pending_timeout",
+            "docs": [
+              "Seconds, > 0."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "next_leaf_index",
+            "docs": [
+              "Number of approved commitments, and the next free leaf."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "filled_subtrees",
+            "docs": [
+              "Incremental Merkle tree frontier."
+            ],
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                20
+              ]
+            }
+          },
+          {
+            "name": "roots",
+            "docs": [
+              "Ring buffer of the latest approved-set versions."
+            ],
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                30
+              ]
+            }
+          },
+          {
+            "name": "current_root_index",
+            "type": "u8"
+          },
+          {
+            "name": "withdrawals",
+            "docs": [
+              "Number of successful withdrawals (REQ-43)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ScreenerChanged",
+      "docs": [
+        "Emitted by IX-07."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "screener",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Withdrawal",
+      "docs": [
+        "Emitted by IX-05. Must never include the commitment or leaf index (REQ-46)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "nullifier_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "relayer",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "DEPOSIT_SEED",
+      "type": "bytes",
+      "value": "[100, 101, 112, 111, 115, 105, 116]"
+    },
+    {
+      "name": "NULLIFIER_SEED",
+      "type": "bytes",
+      "value": "[110, 117, 108, 108, 105, 102, 105, 101, 114]"
+    },
+    {
+      "name": "POOL_SEED",
+      "type": "bytes",
+      "value": "[112, 111, 111, 108]"
+    },
+    {
+      "name": "VAULT_SEED",
+      "type": "bytes",
+      "value": "[118, 97, 117, 108, 116]"
+    }
+  ]
+}
