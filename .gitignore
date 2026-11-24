@@ -1,0 +1,30 @@
+# Rust / Anchor
+target/
+**/*.rs.bk
+.anchor/
+test-ledger/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+
+# Circuits: large build outputs (keep verification key exports)
+circuits/build/
+*.ptau
+*.zkey
+*.r1cs
+*.wasm
+*.sym
+
+# Keys
+*-keypair.json
+id.json
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

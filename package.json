@@ -1,0 +1,22 @@
+{
+  "name": "blindspot-mono",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Blindspot: a screened privacy pool for USDC payments on Solana",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "circuits"
+  ],
+  "scripts": {
+    "build:program": "anchor build",
+    "test:program": "anchor build && cargo test -p blindspot",
+    "build:circuits": "npm run build --workspace circuits",
+    "build:sdk": "npm run build --workspace @blindspot/sdk",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}
