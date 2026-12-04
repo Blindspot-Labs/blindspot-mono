@@ -35,6 +35,23 @@ pub fn program_id() -> Pubkey {
     blindspot::ID
 }
 
+pub const BPF_LOADER_UPGRADEABLE: Pubkey =
+    Pubkey::from_str_const("BPFLoaderUpgradeab1e11111111111111111111111");
+
+pub fn program_data_pda() -> Pubkey {
+    Pubkey::find_program_address(&[program_id().as_ref()], &BPF_LOADER_UPGRADEABLE).0
+}
+
+/// LiteSVM deploys with no upgrade authority. Sets it to `authority` (REQ-48).
+/// ProgramData layout: u32 tag, u64 slot, Option<Pubkey> (tag at byte 12, key at 13..45).
+pub fn set_upgrade_authority(svm: &mut LiteSVM, authority: &Pubkey) {
+    let address = program_data_pda();
+    let mut account = svm.get_account(&address).expect("program data");
+    account.data[12] = 1;
+    account.data[13..45].copy_from_slice(authority.as_ref());
+    svm.set_account(address, account).unwrap();
+}
+
 pub fn setup() -> Env {
     let mut svm = LiteSVM::new();
     let so = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/deploy/blindspot.so");
@@ -47,6 +64,7 @@ pub fn setup() -> Env {
     for kp in [&admin, &screener, &mint_authority] {
         svm.airdrop(&kp.pubkey(), 100_000_000_000).unwrap();
     }
+    set_upgrade_authority(&mut svm, &admin.pubkey());
     let mint = CreateMint::new(&mut svm, &mint_authority)
         .decimals(6)
         .send()
@@ -144,6 +162,8 @@ pub fn ix_initialize_pool(
             admin: *admin,
             pool,
             vault: vault_pda(&pool),
+            program: program_id(),
+            program_data: program_data_pda(),
             token_program: anchor_spl::token::ID,
             system_program: anchor_lang::system_program::ID,
         }

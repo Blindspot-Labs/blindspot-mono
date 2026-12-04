@@ -61,11 +61,13 @@ fn req_05_refuses_non_positive_timeout() {
 #[test]
 fn req_06_refuses_duplicate_pool() {
     let mut env = setup();
-    create_default_pool(&mut env);
-    let other = solana_keypair::Keypair::new();
-    env.svm.airdrop(&other.pubkey(), 10_000_000_000).unwrap();
-    let ix = ix_initialize_pool(&other.pubkey(), &env.mint, DEPOSIT_AMOUNT, MAX_FEE, TIMEOUT, &other.pubkey());
-    assert_err(send(&mut env.svm, ix, &[&other]), BlindspotError::PoolAlreadyExists);
+    let pool = create_default_pool(&mut env);
+    let other_screener = solana_keypair::Keypair::new().pubkey();
+    let ix = ix_initialize_pool(&env.admin.pubkey(), &env.mint, DEPOSIT_AMOUNT, MAX_FEE, TIMEOUT, &other_screener);
+    let admin = env.admin.insecure_clone();
+    assert_err(send(&mut env.svm, ix, &[&admin]), BlindspotError::PoolAlreadyExists);
+    let p: Pool = read(&env.svm, &pool);
+    assert_eq!(p.screener, env.screener.pubkey());
 }
 
 #[test]
@@ -97,6 +99,24 @@ fn req_07_refuses_non_classic_spl_token() {
     let wrong_owner: u32 = anchor_lang::error::ErrorCode::AccountOwnedByWrongProgram.into();
     assert_eq!(error_code(&res), Some(wrong_owner));
     assert!(env.svm.get_account(&pool_pda(&mint_2022, DEPOSIT_AMOUNT)).is_none());
+}
+
+#[test]
+fn req_48_only_upgrade_authority_may_create_pool() {
+    let mut env = setup();
+    let outsider = solana_keypair::Keypair::new();
+    env.svm.airdrop(&outsider.pubkey(), 10_000_000_000).unwrap();
+    let ix = ix_initialize_pool(&outsider.pubkey(), &env.mint, DEPOSIT_AMOUNT, MAX_FEE, TIMEOUT, &outsider.pubkey());
+    assert_err(send(&mut env.svm, ix, &[&outsider]), BlindspotError::NotUpgradeAuthority);
+    assert!(env.svm.get_account(&pool_pda(&env.mint, DEPOSIT_AMOUNT)).is_none());
+}
+
+#[test]
+fn req_49_refuses_empty_screener_at_creation() {
+    let mut env = setup();
+    let ix = ix_initialize_pool(&env.admin.pubkey(), &env.mint, DEPOSIT_AMOUNT, MAX_FEE, TIMEOUT, &Pubkey::default());
+    let admin = env.admin.insecure_clone();
+    assert_err(send(&mut env.svm, ix, &[&admin]), BlindspotError::InvalidScreener);
 }
 
 // UC-02 Pay a recipient
@@ -408,4 +428,15 @@ fn req_41_new_screener_is_accepted() {
     send(&mut d.env.svm, ix, &[&new_screener]).unwrap();
     let dep: Deposit = read(&d.env.svm, &deposit_pda(&d.pool, &d.commitment));
     assert_eq!(dep.status, DepositStatus::Approved);
+}
+
+#[test]
+fn req_50_refuses_empty_screener_on_change() {
+    let mut env = setup();
+    let pool = create_default_pool(&mut env);
+    let admin = env.admin.insecure_clone();
+    let ix = ix_set_screener(&admin.pubkey(), &pool, &Pubkey::default());
+    assert_err(send(&mut env.svm, ix, &[&admin]), BlindspotError::InvalidScreener);
+    let p: Pool = read(&env.svm, &pool);
+    assert_eq!(p.screener, env.screener.pubkey());
 }

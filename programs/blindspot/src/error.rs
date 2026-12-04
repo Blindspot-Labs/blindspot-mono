@@ -13,6 +13,10 @@ pub enum BlindspotError {
     #[msg("A pool already exists for this token and deposit amount")]
     PoolAlreadyExists, // REQ-06
     // REQ-07 (classic SPL tokens only) is enforced by the account type: Anchor error 3007.
+    #[msg("Only the program's upgrade authority may create a pool")]
+    NotUpgradeAuthority, // REQ-48
+    #[msg("Screener must not be the empty address")]
+    InvalidScreener, // REQ-49, REQ-50
 
     // IX-02 deposit
     #[msg("This commitment has already been deposited")]
