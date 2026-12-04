@@ -1,11 +1,12 @@
 //! One test per requirement in docs/spec.pdf, named req_XX_<behaviour>.
 //! Write the test first (it should fail), then implement until it passes.
 //! Remove `#[ignore]` as each one is implemented. Run: cargo test -p blindspot
-//! The REQ-21 test needs the small tree: cargo test -p blindspot --features small-tree
+//! Run `anchor build` first: the tests load target/deploy/blindspot.so.
 
 mod common;
 
-use blindspot::state::Pool;
+use anchor_lang::AccountSerialize;
+use blindspot::state::{Deposit, DepositStatus, Pool};
 use common::*;
 use solana_signer::Signer;
 
@@ -101,89 +102,154 @@ fn req_07_refuses_non_classic_spl_token() {
 // UC-02 Pay a recipient
 
 #[test]
-#[ignore = "not implemented"]
 fn req_08_moves_exact_deposit_amount() {
-    todo!()
+    let mut env = setup();
+    let pool = create_default_pool(&mut env);
+    let (payer, payer_token) = funded_user(&mut env, 250 * USDC);
+    let ix = ix_deposit(&payer.pubkey(), &pool, &env.mint, &payer_token, commitment(1));
+    send(&mut env.svm, ix, &[&payer]).unwrap();
+    assert_eq!(token_balance(&env.svm, &payer_token), 150 * USDC);
+    assert_eq!(token_balance(&env.svm, &vault_pda(&pool)), 100 * USDC);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_09_creates_pending_deposit_record() {
-    todo!()
+    let mut env = setup();
+    let pool = create_default_pool(&mut env);
+    let (payer, payer_token) = funded_user(&mut env, 250 * USDC);
+    let t = now(&env.svm);
+    let ix = ix_deposit(&payer.pubkey(), &pool, &env.mint, &payer_token, commitment(1));
+    send(&mut env.svm, ix, &[&payer]).unwrap();
+    let d: Deposit = read(&env.svm, &deposit_pda(&pool, &commitment(1)));
+    assert_eq!(d.payer, payer.pubkey());
+    assert_eq!(d.created_at, t);
+    assert_eq!(d.status, DepositStatus::Pending);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_10_refuses_duplicate_commitment() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    let (other, other_token) = funded_user(&mut d.env, 250 * USDC);
+    let ix = ix_deposit(&other.pubkey(), &d.pool, &d.env.mint, &other_token, d.commitment);
+    assert_err(send(&mut d.env.svm, ix, &[&other]), BlindspotError::DepositAlreadyExists);
+    assert_eq!(token_balance(&d.env.svm, &other_token), 250 * USDC);
+    assert_eq!(token_balance(&d.env.svm, &vault_pda(&d.pool)), 100 * USDC);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_11_refuses_invalid_commitment() {
-    todo!()
+    let mut env = setup();
+    let pool = create_default_pool(&mut env);
+    let (payer, payer_token) = funded_user(&mut env, 250 * USDC);
+    let ix = ix_deposit(&payer.pubkey(), &pool, &env.mint, &payer_token, blindspot::constants::FIELD_MODULUS);
+    assert_err(send(&mut env.svm, ix, &[&payer]), BlindspotError::InvalidCommitment);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_12_refuses_wrong_token() {
-    todo!()
+    let mut env = setup();
+    let pool = create_default_pool(&mut env);
+    let payer = solana_keypair::Keypair::new();
+    env.svm.airdrop(&payer.pubkey(), 10_000_000_000).unwrap();
+    let other_mint = litesvm_token::CreateMint::new(&mut env.svm, &env.mint_authority).decimals(6).send().unwrap();
+    let other_token = litesvm_token::CreateAssociatedTokenAccount::new(&mut env.svm, &payer, &other_mint)
+        .owner(&payer.pubkey())
+        .send()
+        .unwrap();
+    litesvm_token::MintTo::new(&mut env.svm, &env.mint_authority, &other_mint, &other_token, 250 * USDC).send().unwrap();
+    let ix = ix_deposit(&payer.pubkey(), &pool, &env.mint, &other_token, commitment(1));
+    assert_err(send(&mut env.svm, ix, &[&payer]), BlindspotError::WrongMint);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_13_refuses_insufficient_funds() {
-    todo!()
+    let mut env = setup();
+    let pool = create_default_pool(&mut env);
+    let (payer, payer_token) = funded_user(&mut env, 99 * USDC);
+    let ix = ix_deposit(&payer.pubkey(), &pool, &env.mint, &payer_token, commitment(1));
+    assert_err(send(&mut env.svm, ix, &[&payer]), BlindspotError::InsufficientFunds);
+    assert_eq!(token_balance(&env.svm, &payer_token), 99 * USDC);
 }
 
 // UC-03 Screen a deposit
 
 #[test]
-#[ignore = "not implemented"]
 fn req_14_only_screener_may_approve() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    let intruder = d.payer.insecure_clone();
+    let ix = ix_approve(&intruder.pubkey(), &d.pool, &d.commitment);
+    assert_err(send(&mut d.env.svm, ix, &[&intruder]), BlindspotError::NotScreener);
+    let dep: Deposit = read(&d.env.svm, &deposit_pda(&d.pool, &d.commitment));
+    assert_eq!(dep.status, DepositStatus::Pending);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_15_only_screener_may_decline() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    let intruder = d.payer.insecure_clone();
+    let ix = ix_decline(&intruder.pubkey(), &d.pool, &d.commitment);
+    assert_err(send(&mut d.env.svm, ix, &[&intruder]), BlindspotError::NotScreener);
+    let dep: Deposit = read(&d.env.svm, &deposit_pda(&d.pool, &d.commitment));
+    assert_eq!(dep.status, DepositStatus::Pending);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_16_approval_adds_commitment_to_set() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    d.approve().unwrap();
+    let p: Pool = read(&d.env.svm, &d.pool);
+    assert_eq!(p.next_leaf_index, 1);
+    // Root of a depth-20 tree holding only C at leaf 0.
+    let mut expected = d.commitment;
+    for level in 0..blindspot::constants::TREE_DEPTH {
+        expected = blindspot::merkle::hash_pair(&expected, &blindspot::merkle::ZEROS[level]).unwrap();
+    }
+    assert_eq!(p.roots[p.current_root_index as usize], expected);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_17_approval_marks_approved() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    d.approve().unwrap();
+    let dep: Deposit = read(&d.env.svm, &deposit_pda(&d.pool, &d.commitment));
+    assert_eq!(dep.status, DepositStatus::Approved);
+    assert_eq!(dep.leaf_index, 0);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_18_decline_marks_declined() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    d.decline().unwrap();
+    let dep: Deposit = read(&d.env.svm, &deposit_pda(&d.pool, &d.commitment));
+    assert_eq!(dep.status, DepositStatus::Declined);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_19_refuses_approving_non_pending() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    d.decline().unwrap();
+    assert_err(d.approve(), BlindspotError::DepositNotPending);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_20_refuses_declining_non_pending() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    d.approve().unwrap();
+    assert_err(d.decline(), BlindspotError::DepositNotPending);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_21_refuses_approval_when_set_full() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    // Mark the tree as full instead of approving 2^20 deposits.
+    let mut account = d.env.svm.get_account(&d.pool).unwrap();
+    let mut p: Pool = read(&d.env.svm, &d.pool);
+    p.next_leaf_index = 1 << blindspot::constants::TREE_DEPTH;
+    let mut data = Vec::new();
+    p.try_serialize(&mut data).unwrap();
+    account.data[..data.len()].copy_from_slice(&data);
+    d.env.svm.set_account(d.pool, account).unwrap();
+    assert_err(d.approve(), BlindspotError::ApprovedSetFull);
 }
 
 // UC-04 Withdraw privately
@@ -257,45 +323,63 @@ fn req_32_refuses_payment_not_reaching_recipient() {
 // UC-05 Reclaim a deposit
 
 #[test]
-#[ignore = "not implemented"]
 fn req_33_only_payer_may_reclaim() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    d.decline().unwrap();
+    let (other, other_token) = funded_user(&mut d.env, 0);
+    let ix = ix_reclaim(&other.pubkey(), &d.pool, &d.env.mint, &other_token, &d.commitment);
+    assert_err(send(&mut d.env.svm, ix, &[&other]), BlindspotError::NotDepositPayer);
+    assert_eq!(token_balance(&d.env.svm, &vault_pda(&d.pool)), 100 * USDC);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_34_refunds_declined_deposit() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    d.decline().unwrap();
+    assert_eq!(token_balance(&d.env.svm, &d.payer_token), 150 * USDC);
+    d.reclaim().unwrap();
+    assert_eq!(token_balance(&d.env.svm, &d.payer_token), 250 * USDC);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_35_refunds_timed_out_pending_deposit() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    advance_clock(&mut d.env.svm, TIMEOUT + 1);
+    d.reclaim().unwrap();
+    assert_eq!(token_balance(&d.env.svm, &d.payer_token), 250 * USDC);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_36_reclaim_marks_refunded() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    d.decline().unwrap();
+    d.reclaim().unwrap();
+    let dep: Deposit = read(&d.env.svm, &deposit_pda(&d.pool, &d.commitment));
+    assert_eq!(dep.status, DepositStatus::Refunded);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_37_refuses_reclaiming_approved() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    d.approve().unwrap();
+    advance_clock(&mut d.env.svm, TIMEOUT + 1);
+    assert_err(d.reclaim(), BlindspotError::DepositApproved);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_38_refuses_reclaim_before_timeout() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    advance_clock(&mut d.env.svm, 6 * 24 * 60 * 60);
+    assert_err(d.reclaim(), BlindspotError::PendingTimeoutNotPassed);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_39_refuses_reclaiming_refunded() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    d.decline().unwrap();
+    d.reclaim().unwrap();
+    assert_err(d.reclaim(), BlindspotError::DepositAlreadyRefunded);
+    assert_eq!(token_balance(&d.env.svm, &d.payer_token), 250 * USDC);
 }
 
 // UC-06 Replace the screener
@@ -313,7 +397,15 @@ fn req_40_only_admin_may_change_screener() {
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_41_new_screener_is_accepted() {
-    todo!()
+    let mut d = pool_with_deposit(250 * USDC);
+    let new_screener = solana_keypair::Keypair::new();
+    d.env.svm.airdrop(&new_screener.pubkey(), 10_000_000_000).unwrap();
+    let admin = d.env.admin.insecure_clone();
+    let ix = ix_set_screener(&admin.pubkey(), &d.pool, &new_screener.pubkey());
+    send(&mut d.env.svm, ix, &[&admin]).unwrap();
+    let ix = ix_approve(&new_screener.pubkey(), &d.pool, &d.commitment);
+    send(&mut d.env.svm, ix, &[&new_screener]).unwrap();
+    let dep: Deposit = read(&d.env.svm, &deposit_pda(&d.pool, &d.commitment));
+    assert_eq!(dep.status, DepositStatus::Approved);
 }

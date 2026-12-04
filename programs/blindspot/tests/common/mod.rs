@@ -180,3 +180,125 @@ pub fn create_default_pool(env: &mut Env) -> Pubkey {
     send(&mut env.svm, ix, &[&admin]).expect("create pool");
     pool_pda(&env.mint, DEPOSIT_AMOUNT)
 }
+
+// ---------- clock ----------
+
+pub fn now(svm: &LiteSVM) -> i64 {
+    svm.get_sysvar::<solana_clock::Clock>().unix_timestamp
+}
+
+/// Moves the cluster clock forward by `seconds`.
+pub fn advance_clock(svm: &mut LiteSVM, seconds: i64) {
+    let mut clock = svm.get_sysvar::<solana_clock::Clock>();
+    clock.unix_timestamp += seconds;
+    svm.set_sysvar(&clock);
+}
+
+// ---------- deposits and screening ----------
+
+/// A valid commitment: the field element `n` (big-endian), non-zero and below the modulus.
+pub fn commitment(n: u64) -> [u8; 32] {
+    let mut c = [0u8; 32];
+    c[24..].copy_from_slice(&n.to_be_bytes());
+    c
+}
+
+pub fn ix_deposit(payer: &Pubkey, pool: &Pubkey, mint: &Pubkey, payer_token: &Pubkey, commitment: [u8; 32]) -> Instruction {
+    Instruction {
+        program_id: program_id(),
+        accounts: blindspot::accounts::MakeDeposit {
+            payer: *payer,
+            pool: *pool,
+            deposit: deposit_pda(pool, &commitment),
+            payer_token: *payer_token,
+            vault: vault_pda(pool),
+            mint: *mint,
+            token_program: anchor_spl::token::ID,
+            system_program: anchor_lang::system_program::ID,
+        }
+        .to_account_metas(None),
+        data: blindspot::instruction::Deposit { commitment }.data(),
+    }
+}
+
+pub fn ix_approve(screener: &Pubkey, pool: &Pubkey, commitment: &[u8; 32]) -> Instruction {
+    Instruction {
+        program_id: program_id(),
+        accounts: blindspot::accounts::ApproveDeposit {
+            screener: *screener,
+            pool: *pool,
+            deposit: deposit_pda(pool, commitment),
+        }
+        .to_account_metas(None),
+        data: blindspot::instruction::ApproveDeposit {}.data(),
+    }
+}
+
+pub fn ix_decline(screener: &Pubkey, pool: &Pubkey, commitment: &[u8; 32]) -> Instruction {
+    Instruction {
+        program_id: program_id(),
+        accounts: blindspot::accounts::DeclineDeposit {
+            screener: *screener,
+            pool: *pool,
+            deposit: deposit_pda(pool, commitment),
+        }
+        .to_account_metas(None),
+        data: blindspot::instruction::DeclineDeposit {}.data(),
+    }
+}
+
+pub fn ix_reclaim(payer: &Pubkey, pool: &Pubkey, mint: &Pubkey, payer_token: &Pubkey, commitment: &[u8; 32]) -> Instruction {
+    Instruction {
+        program_id: program_id(),
+        accounts: blindspot::accounts::ReclaimDeposit {
+            payer: *payer,
+            pool: *pool,
+            deposit: deposit_pda(pool, commitment),
+            vault: vault_pda(pool),
+            payer_token: *payer_token,
+            mint: *mint,
+            token_program: anchor_spl::token::ID,
+        }
+        .to_account_metas(None),
+        data: blindspot::instruction::ReclaimDeposit {}.data(),
+    }
+}
+
+/// A pool plus one payer holding `balance`, who has deposited `commitment(1)`.
+pub struct Deposited {
+    pub env: Env,
+    pub pool: Pubkey,
+    pub payer: Keypair,
+    pub payer_token: Pubkey,
+    pub commitment: [u8; 32],
+}
+
+pub fn pool_with_deposit(balance: u64) -> Deposited {
+    let mut env = setup();
+    let pool = create_default_pool(&mut env);
+    let (payer, payer_token) = funded_user(&mut env, balance);
+    let c = commitment(1);
+    let ix = ix_deposit(&payer.pubkey(), &pool, &env.mint, &payer_token, c);
+    send(&mut env.svm, ix, &[&payer]).expect("deposit");
+    Deposited { env, pool, payer, payer_token, commitment: c }
+}
+
+impl Deposited {
+    pub fn approve(&mut self) -> Result<(), FailedTransactionMetadata> {
+        let screener = self.env.screener.insecure_clone();
+        let ix = ix_approve(&screener.pubkey(), &self.pool, &self.commitment);
+        send(&mut self.env.svm, ix, &[&screener])
+    }
+
+    pub fn decline(&mut self) -> Result<(), FailedTransactionMetadata> {
+        let screener = self.env.screener.insecure_clone();
+        let ix = ix_decline(&screener.pubkey(), &self.pool, &self.commitment);
+        send(&mut self.env.svm, ix, &[&screener])
+    }
+
+    pub fn reclaim(&mut self) -> Result<(), FailedTransactionMetadata> {
+        let ix = ix_reclaim(&self.payer.pubkey(), &self.pool, &self.env.mint, &self.payer_token, &self.commitment);
+        let payer = self.payer.insecure_clone();
+        send(&mut self.env.svm, ix, &[&payer])
+    }
+}
