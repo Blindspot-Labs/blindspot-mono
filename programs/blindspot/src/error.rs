@@ -12,8 +12,7 @@ pub enum BlindspotError {
     InvalidPendingTimeout, // REQ-05
     #[msg("A pool already exists for this token and deposit amount")]
     PoolAlreadyExists, // REQ-06
-    #[msg("Only classic SPL tokens are supported")]
-    UnsupportedTokenProgram, // REQ-07
+    // REQ-07 (classic SPL tokens only) is enforced by the account type: Anchor error 3007.
 
     // IX-02 deposit
     #[msg("This commitment has already been deposited")]

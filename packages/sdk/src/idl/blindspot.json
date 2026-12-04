@@ -252,6 +252,9 @@
       ],
       "accounts": [
         {
+          "name": "mint"
+        },
+        {
           "name": "admin",
           "writable": true,
           "signer": true
@@ -302,9 +305,6 @@
               }
             ]
           }
-        },
-        {
-          "name": "mint"
         },
         {
           "name": "token_program",
@@ -880,101 +880,96 @@
     },
     {
       "code": 6004,
-      "name": "UnsupportedTokenProgram",
-      "msg": "Only classic SPL tokens are supported"
-    },
-    {
-      "code": 6005,
       "name": "DepositAlreadyExists",
       "msg": "This commitment has already been deposited"
     },
     {
-      "code": 6006,
+      "code": 6005,
       "name": "InvalidCommitment",
       "msg": "Commitment must be a non-zero element of the BN254 scalar field"
     },
     {
-      "code": 6007,
+      "code": 6006,
       "name": "WrongMint",
       "msg": "Payer's token does not match the pool's token"
     },
     {
-      "code": 6008,
+      "code": 6007,
       "name": "InsufficientFunds",
       "msg": "Payer holds less than the deposit amount"
     },
     {
-      "code": 6009,
+      "code": 6008,
       "name": "NotScreener",
       "msg": "Only the pool's screener may do this"
     },
     {
-      "code": 6010,
+      "code": 6009,
       "name": "DepositNotPending",
       "msg": "Deposit is not pending"
     },
     {
-      "code": 6011,
+      "code": 6010,
       "name": "ApprovedSetFull",
       "msg": "The approved set is full"
     },
     {
-      "code": 6012,
+      "code": 6011,
       "name": "InvalidProof",
       "msg": "Proof does not verify"
     },
     {
-      "code": 6013,
+      "code": 6012,
       "name": "UnknownRoot",
       "msg": "Approved-set version is not among the latest 30"
     },
     {
-      "code": 6014,
+      "code": 6013,
       "name": "NoteAlreadySpent",
       "msg": "This note has already been spent"
     },
     {
-      "code": 6015,
+      "code": 6014,
       "name": "FeeTooHigh",
       "msg": "Relayer fee is above the pool's maximum"
     },
     {
-      "code": 6016,
+      "code": 6015,
       "name": "NonCanonicalPublicInput",
       "msg": "A public input is not below the field modulus"
     },
     {
-      "code": 6017,
+      "code": 6016,
       "name": "WrongRecipientAccount",
       "msg": "Payment account does not belong to the recipient named in the proof"
     },
     {
-      "code": 6018,
+      "code": 6017,
       "name": "NotDepositPayer",
       "msg": "Only the deposit's payer may reclaim it"
     },
     {
-      "code": 6019,
+      "code": 6018,
       "name": "DepositApproved",
       "msg": "Approved deposits cannot be reclaimed"
     },
     {
-      "code": 6020,
+      "code": 6019,
       "name": "PendingTimeoutNotPassed",
       "msg": "Pending timeout has not passed"
     },
     {
-      "code": 6021,
+      "code": 6020,
       "name": "DepositAlreadyRefunded",
       "msg": "Deposit has already been refunded"
     },
     {
-      "code": 6022,
+      "code": 6021,
       "name": "NotAdmin",
       "msg": "Only the pool's admin may do this"
     },
     {
-      "code": 6023,
+      "code": 6022,
       "name": "NotImplemented",
       "msg": "Instruction not implemented yet"
     }
