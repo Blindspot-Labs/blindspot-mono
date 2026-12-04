@@ -3,7 +3,7 @@
 
 #[test]
 #[ignore = "not implemented"]
-fn req_42_pool_balance_matches_accounting() {
+fn req_42_pool_balance_never_below_accounting() {
     todo!()
 }
 

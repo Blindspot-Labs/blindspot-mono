@@ -45,6 +45,7 @@ Public inputs, in this exact order (it is also the circuit's declaration order):
 
 - Program id (devnet and localnet): `7u1w2TZSbg71inu34q2rp5ZwriBwifJ5MAGxCjZbbsa5`.
 - PDA seeds: pool `["pool", mint, deposit_amount u64 LE]`, vault `["vault", pool]`, deposit `["deposit", pool, commitment]`, nullifier `["nullifier", pool, nullifier_hash]`.
+- Pool creation (IX-01) must be signed by the program's upgrade authority, so the wallet that deploys the program creates the pools. Pass `program` (the program id) and `program_data` (PDA `[program_id]` of the BPF upgradeable loader).
 - IDL: `packages/sdk/src/idl/blindspot.json`. Track A copies it from `target/idl/` after any change to accounts, instructions or events.
 - Events: `DepositMade`, `DepositApproved`, `DepositDeclined`, `Withdrawal`, `DepositRefunded`, `ScreenerChanged`. `Withdrawal` never carries a commitment or leaf index (REQ-46).
 
