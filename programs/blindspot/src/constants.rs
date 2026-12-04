@@ -17,6 +17,11 @@ pub const FIELD_MODULUS: [u8; 32] = [
     0x28, 0x33, 0xe8, 0x48, 0x79, 0xb9, 0x70, 0x91, 0x43, 0xe1, 0xf5, 0x93, 0xf0, 0x00, 0x00, 0x01,
 ];
 
+/// True if `value` (32 bytes, big-endian) is below the BN254 field modulus (REQ-11, REQ-31).
+pub fn is_canonical(value: &[u8; 32]) -> bool {
+    value < &FIELD_MODULUS
+}
+
 /// Leaf index stored on a deposit that has not been approved yet.
 pub const UNAPPROVED_LEAF: u32 = u32::MAX;
 
