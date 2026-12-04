@@ -8,7 +8,8 @@
     "setup:dev": "bash scripts/setup-dev.sh"
   },
   "dependencies": {
-    "circomlib": "^2.0.5"
+    "circomlib": "^2.0.5",
+    "circomlibjs": "^0.1.7"
   },
   "devDependencies": {
     "snarkjs": "^0.7.5"
