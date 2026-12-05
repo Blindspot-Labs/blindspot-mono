@@ -27,9 +27,11 @@ Requirements: Rust 1.89 (pinned in `rust-toolchain.toml`), Solana CLI 3.x, Ancho
 ```bash
 npm install
 anchor keys sync      # writes your local program id if you use a new keypair
-anchor build
-cargo test -p blindspot
+anchor build -- --features insecure-test-setup
+cargo test -p blindspot --features insecure-test-setup
 ```
+
+The verifying key in `programs/blindspot/src/vk.rs` comes from a single-contributor dev setup, so the program refuses to compile without the `insecure-test-setup` feature. That is acceptable for tests and the devnet demo, where no real money is at stake. Never deploy this key to mainnet; mainnet needs a multi-party trusted setup.
 
 ## Timeline
 

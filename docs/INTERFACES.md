@@ -39,7 +39,8 @@ Public inputs, in this exact order (it is also the circuit's declaration order):
 
 - The program builds inputs 2 to 6 itself from the `recipient` and `relayer` accounts and the `fee` argument, so a mismatch fails verification (REQ-27).
 - Proof format: groth16-solana. `proof_a` is negated by the SDK before sending; `proof_b` uses groth16-solana's G2 byte order.
-- Verification key: exported by Track B from the dev setup and committed as `programs/blindspot/src/vk.rs`.
+- Verification key: exported by Track B from the dev setup and committed as `programs/blindspot/src/vk.rs`. It only compiles with the `insecure-test-setup` feature (tests and devnet only).
+- Fixture proofs in `fixtures/proofs/` must use a relayer whose keypair is committed alongside them, because the relayer named in the proof signs the withdraw transaction.
 
 ## 5. Program
 
