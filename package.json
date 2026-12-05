@@ -9,8 +9,8 @@
     "circuits"
   ],
   "scripts": {
-    "build:program": "anchor build",
-    "test:program": "anchor build && cargo test -p blindspot",
+    "build:program": "anchor build -- --features insecure-test-setup",
+    "test:program": "anchor build -- --features insecure-test-setup && cargo test -p blindspot --features insecure-test-setup",
     "build:circuits": "npm run build --workspace circuits",
     "build:sdk": "npm run build --workspace @blindspot/sdk",
     "typecheck": "npm run typecheck --workspaces --if-present"

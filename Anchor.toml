@@ -17,4 +17,4 @@ cluster = "devnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]
-test = "cargo test -p blindspot"
+test = "cargo test -p blindspot --features insecure-test-setup"

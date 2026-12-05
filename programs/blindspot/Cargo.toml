@@ -20,17 +20,21 @@ custom-heap = []
 custom-panic = []
 # Builds the tree with depth 2 so REQ-21 (approved set full) can be tested quickly.
 small-tree = []
+# vk.rs comes from a dev trusted setup and refuses to compile without this. Devnet demo and tests only.
+insecure-test-setup = []
 
 [dependencies]
 anchor-lang = { version = "1.2.0", features = ["init-if-needed"] }
 anchor-spl = { version = "1.2.0", features = ["token", "associated_token"] }
 solana-poseidon = "3"
+groth16-solana = "0.3.1"
 
 [dev-dependencies]
 litesvm = "0.10.0"
 litesvm-token = "0.10.0"
 solana-account = "3"
 solana-clock = "3"
+serde_json = "1"
 solana-keypair = "3.0.1"
 solana-message = "3.0.1"
 solana-signer = "3.0.0"

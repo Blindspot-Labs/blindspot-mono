@@ -4,6 +4,7 @@ pub mod events;
 pub mod instructions;
 pub mod merkle;
 pub mod state;
+pub mod vk;
 
 use anchor_lang::prelude::*;
 
