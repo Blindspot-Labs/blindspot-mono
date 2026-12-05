@@ -6,6 +6,7 @@
 mod common;
 
 use anchor_lang::AccountSerialize;
+use common::fixtures;
 use blindspot::state::{Deposit, DepositStatus, Pool};
 use common::*;
 use solana_signer::Signer;
@@ -275,69 +276,136 @@ fn req_21_refuses_approval_when_set_full() {
 // UC-04 Withdraw privately
 
 #[test]
-#[ignore = "not implemented"]
 fn req_22_pays_recipient_amount_minus_fee() {
-    todo!()
+    let mut w = pool_with_fixture_note();
+    let cu = w.withdraw_as_fixture_relayer().expect("withdraw");
+    println!("withdraw compute units: {cu}");
+    let recipient_token = ata(&w.fixture.recipient, &w.env.mint);
+    assert_eq!(token_balance(&w.env.svm, &recipient_token), DEPOSIT_AMOUNT - w.fixture.fee); // 99.5 USDC
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_23_pays_relayer_fee() {
-    todo!()
+    let mut w = pool_with_fixture_note();
+    w.withdraw_as_fixture_relayer().expect("withdraw");
+    let relayer_token = ata(&w.fixture.relayer, &w.env.mint);
+    assert_eq!(token_balance(&w.env.svm, &relayer_token), w.fixture.fee); // 0.5 USDC
+    assert_eq!(token_balance(&w.env.svm, &vault_pda(&w.pool)), 0);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_24_marks_note_spent() {
-    todo!()
+    let mut w = pool_with_fixture_note();
+    w.withdraw_as_fixture_relayer().expect("withdraw");
+    let n: blindspot::state::Nullifier = read(&w.env.svm, &nullifier_pda(&w.pool, &w.fixture.nullifier_hash));
+    assert_eq!(n.pool, w.pool);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_25_accepts_latest_30_versions() {
-    todo!()
+    let mut w = pool_with_fixture_note();
+    // 29 more approvals: the fixture's root is now the oldest of the 30 kept.
+    let (payer, payer_token) = funded_user(&mut w.env, 29 * DEPOSIT_AMOUNT);
+    let screener = w.env.screener.insecure_clone();
+    for n in 0..29 {
+        let c = commitment(1_000 + n);
+        let ix = ix_deposit(&payer.pubkey(), &w.pool, &w.env.mint, &payer_token, c);
+        send(&mut w.env.svm, ix, &[&payer]).unwrap();
+        send(&mut w.env.svm, ix_approve(&screener.pubkey(), &w.pool, &c), &[&screener]).unwrap();
+    }
+    w.withdraw_as_fixture_relayer().expect("proof against the 30th-latest root is accepted");
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_26_any_wallet_may_submit_valid_proof() {
-    todo!()
+    // The submitting relayer is neither the recipient nor the payer; the recipient is paid.
+    let mut w = pool_with_fixture_note();
+    assert_ne!(w.fixture.relayer, w.fixture.recipient);
+    w.withdraw_as_fixture_relayer().expect("withdraw");
+    let recipient_token = ata(&w.fixture.recipient, &w.env.mint);
+    assert!(token_balance(&w.env.svm, &recipient_token) > 0);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_27_refuses_invalid_proof() {
-    todo!()
+    // The fixture proof names recipient W; submit it naming recipient X instead.
+    let mut w = pool_with_fixture_note();
+    let x = Pubkey::new_unique();
+    let mut args = w.args();
+    args.recipient = x;
+    args.recipient_token = ata(&x, &w.env.mint);
+    assert_err_cu(w.withdraw(&args), BlindspotError::InvalidProof);
+    assert_eq!(token_balance(&w.env.svm, &vault_pda(&w.pool)), DEPOSIT_AMOUNT);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_28_refuses_version_older_than_30() {
-    todo!()
+    let mut w = pool_with_fixture_note();
+    // Approve 30 more deposits, pushing the fixture's root out of the 30-root history.
+    let (payer, payer_token) = funded_user(&mut w.env, 30 * DEPOSIT_AMOUNT);
+    let screener = w.env.screener.insecure_clone();
+    for n in 0..30 {
+        let c = commitment(1_000 + n);
+        let ix = ix_deposit(&payer.pubkey(), &w.pool, &w.env.mint, &payer_token, c);
+        send(&mut w.env.svm, ix, &[&payer]).unwrap();
+        send(&mut w.env.svm, ix_approve(&screener.pubkey(), &w.pool, &c), &[&screener]).unwrap();
+    }
+    assert_err_cu(w.withdraw(&w.args()), BlindspotError::UnknownRoot);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_29_refuses_spent_note() {
-    todo!()
+    // A real double spend: withdraw once, then submit the same note again.
+    let mut w = pool_with_fixture_note();
+    w.withdraw_as_fixture_relayer().expect("first withdraw");
+    let err = w.withdraw_as_fixture_relayer();
+    assert_err_cu(err, BlindspotError::NoteAlreadySpent);
 }
 
 #[test]
-#[ignore = "not implemented"]
+fn req_29_refuses_spent_note_record() {
+    // Mark the fixture note as spent by creating its nullifier record directly.
+    let mut w = pool_with_fixture_note();
+    let address = nullifier_pda(&w.pool, &w.fixture.nullifier_hash);
+    let bump = Pubkey::find_program_address(
+        &[blindspot::constants::NULLIFIER_SEED, w.pool.as_ref(), &w.fixture.nullifier_hash],
+        &program_id(),
+    )
+    .1;
+    let mut data = Vec::new();
+    blindspot::state::Nullifier { pool: w.pool, bump }.try_serialize(&mut data).unwrap();
+    w.env.svm
+        .set_account(
+            address,
+            solana_account::Account { lamports: 10_000_000, data, owner: program_id(), executable: false, rent_epoch: 0 },
+        )
+        .unwrap();
+    assert_err_cu(w.withdraw(&w.args()), BlindspotError::NoteAlreadySpent);
+    assert_eq!(token_balance(&w.env.svm, &vault_pda(&w.pool)), DEPOSIT_AMOUNT);
+}
+
+#[test]
 fn req_30_refuses_fee_above_maximum() {
-    todo!()
+    let mut w = pool_with_fixture_note();
+    let mut args = w.args();
+    args.fee = MAX_FEE + USDC / 2; // 1.5 USDC, maximum is 1 USDC
+    assert_err_cu(w.withdraw(&args), BlindspotError::FeeTooHigh);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_31_refuses_non_canonical_public_input() {
-    todo!()
+    let mut w = pool_with_fixture_note();
+    let mut args = w.args();
+    args.nullifier_hash = fixtures::add_be(&w.fixture.nullifier_hash, &blindspot::constants::FIELD_MODULUS);
+    assert_err_cu(w.withdraw(&args), BlindspotError::NonCanonicalPublicInput);
 }
 
 #[test]
-#[ignore = "not implemented"]
 fn req_32_refuses_payment_not_reaching_recipient() {
-    todo!()
+    let mut w = pool_with_fixture_note();
+    let mut args = w.args();
+    args.recipient_token = ata(&Pubkey::new_unique(), &w.env.mint); // belongs to X, not W
+    assert_err_cu(w.withdraw(&args), BlindspotError::WrongRecipientAccount);
 }
 
 // UC-05 Reclaim a deposit

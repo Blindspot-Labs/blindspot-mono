@@ -322,3 +322,155 @@ impl Deposited {
         send(&mut self.env.svm, ix, &[&payer])
     }
 }
+
+// ---------- withdraw ----------
+
+pub mod fixtures;
+
+pub const COMPUTE_BUDGET_PROGRAM: Pubkey =
+    Pubkey::from_str_const("ComputeBudget111111111111111111111111111111");
+
+/// ComputeBudget SetComputeUnitLimit (discriminator 2, u32 LE units).
+pub fn ix_compute_limit(units: u32) -> Instruction {
+    let mut data = vec![2u8];
+    data.extend_from_slice(&units.to_le_bytes());
+    Instruction { program_id: COMPUTE_BUDGET_PROGRAM, accounts: vec![], data }
+}
+
+/// Sends `ix` after a 1.4M compute unit limit (the withdraw verifies a Groth16 proof).
+/// Returns the compute units consumed on success.
+pub fn send_with_budget(svm: &mut LiteSVM, ix: Instruction, signers: &[&Keypair]) -> Result<u64, FailedTransactionMetadata> {
+    let payer = signers[0].pubkey();
+    let msg = Message::new(&[ix_compute_limit(1_400_000), ix], Some(&payer));
+    let tx = Transaction::new(signers, msg, svm.latest_blockhash());
+    let res = svm.send_transaction(tx).map(|meta| meta.compute_units_consumed);
+    svm.expire_blockhash();
+    res
+}
+
+pub fn ata(owner: &Pubkey, mint: &Pubkey) -> Pubkey {
+    anchor_spl::associated_token::get_associated_token_address(owner, mint)
+}
+
+pub struct WithdrawArgs {
+    pub proof_a: [u8; 64],
+    pub proof_b: [u8; 128],
+    pub proof_c: [u8; 64],
+    pub root: [u8; 32],
+    pub nullifier_hash: [u8; 32],
+    pub fee: u64,
+    pub recipient: Pubkey,
+    pub recipient_token: Pubkey,
+    pub relayer: Pubkey,
+    pub relayer_token: Pubkey,
+}
+
+impl WithdrawArgs {
+    /// The fixture proof as-is, paid to the fixture recipient's and `relayer`'s token accounts.
+    pub fn from_fixture(f: &fixtures::ProofFixture, mint: &Pubkey, relayer: &Pubkey) -> Self {
+        WithdrawArgs {
+            proof_a: f.proof_a,
+            proof_b: f.proof_b,
+            proof_c: f.proof_c,
+            root: f.root,
+            nullifier_hash: f.nullifier_hash,
+            fee: f.fee,
+            recipient: f.recipient,
+            recipient_token: ata(&f.recipient, mint),
+            relayer: *relayer,
+            relayer_token: ata(relayer, mint),
+        }
+    }
+}
+
+pub fn ix_withdraw(pool: &Pubkey, mint: &Pubkey, a: &WithdrawArgs) -> Instruction {
+    Instruction {
+        program_id: program_id(),
+        accounts: blindspot::accounts::Withdraw {
+            relayer: a.relayer,
+            pool: *pool,
+            vault: vault_pda(pool),
+            nullifier: nullifier_pda(pool, &a.nullifier_hash),
+            recipient: a.recipient,
+            recipient_token: a.recipient_token,
+            relayer_token: a.relayer_token,
+            mint: *mint,
+            token_program: anchor_spl::token::ID,
+            associated_token_program: anchor_spl::associated_token::ID,
+            system_program: anchor_lang::system_program::ID,
+        }
+        .to_account_metas(None),
+        data: blindspot::instruction::Withdraw {
+            proof_a: a.proof_a,
+            proof_b: a.proof_b,
+            proof_c: a.proof_c,
+            root: a.root,
+            nullifier_hash: a.nullifier_hash,
+            fee: a.fee,
+        }
+        .data(),
+    }
+}
+
+/// A pool where the fixture note's commitment has been deposited and approved at leaf 0,
+/// so the pool's current root equals the fixture proof's root. Includes a funded relayer.
+pub struct Withdrawable {
+    pub env: Env,
+    pub pool: Pubkey,
+    pub fixture: fixtures::ProofFixture,
+    pub relayer: Keypair,
+}
+
+pub fn pool_with_fixture_note() -> Withdrawable {
+    let mut env = setup();
+    let pool = create_default_pool(&mut env);
+    let fixture = fixtures::load();
+    let (payer, payer_token) = funded_user(&mut env, DEPOSIT_AMOUNT);
+    let ix = ix_deposit(&payer.pubkey(), &pool, &env.mint, &payer_token, fixture.commitment);
+    send(&mut env.svm, ix, &[&payer]).expect("deposit fixture note");
+    let screener = env.screener.insecure_clone();
+    let ix = ix_approve(&screener.pubkey(), &pool, &fixture.commitment);
+    send(&mut env.svm, ix, &[&screener]).expect("approve fixture note");
+    let relayer = Keypair::new();
+    env.svm.airdrop(&relayer.pubkey(), 10_000_000_000).unwrap();
+    Withdrawable { env, pool, fixture, relayer }
+}
+
+impl Withdrawable {
+    /// Submits the withdrawal signed by the fixture's own relayer address.
+    /// The fixture has no keypair for that address, so this turns off LiteSVM's signature
+    /// verification. That skips only the runtime's signature check: every program check
+    /// (proof, root, nullifier, fee, accounts) still runs. Replace with a real keypair once
+    /// fixtures/proofs/relayer-keypair.json exists.
+    pub fn withdraw_as_fixture_relayer(&mut self) -> Result<u64, FailedTransactionMetadata> {
+        let relayer = self.fixture.relayer;
+        if self.env.svm.get_account(&relayer).is_none() {
+            self.env.svm.airdrop(&relayer, 10_000_000_000).unwrap();
+        }
+        let args = WithdrawArgs::from_fixture(&self.fixture, &self.env.mint, &relayer);
+        let ix = ix_withdraw(&self.pool, &self.env.mint, &args);
+        let msg = Message::new(&[ix_compute_limit(1_400_000), ix], Some(&relayer));
+        let mut tx = Transaction::new_unsigned(msg);
+        tx.message.recent_blockhash = self.env.svm.latest_blockhash();
+        let svm = std::mem::take(&mut self.env.svm).with_sigverify(false);
+        self.env.svm = svm;
+        let res = self.env.svm.send_transaction(tx).map(|meta| meta.compute_units_consumed);
+        self.env.svm.expire_blockhash();
+        res
+    }
+
+    pub fn args(&self) -> WithdrawArgs {
+        WithdrawArgs::from_fixture(&self.fixture, &self.env.mint, &self.relayer.pubkey())
+    }
+
+    pub fn withdraw(&mut self, args: &WithdrawArgs) -> Result<u64, FailedTransactionMetadata> {
+        let ix = ix_withdraw(&self.pool, &self.env.mint, args);
+        let relayer = self.relayer.insecure_clone();
+        send_with_budget(&mut self.env.svm, ix, &[&relayer])
+    }
+}
+
+/// assert_err for results that carry compute units on success.
+pub fn assert_err_cu(res: Result<u64, FailedTransactionMetadata>, expected: BlindspotError) {
+    assert_err(res.map(|_| ()), expected);
+}
