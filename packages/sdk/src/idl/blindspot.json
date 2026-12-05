@@ -523,8 +523,8 @@
         {
           "name": "nullifier",
           "docs": [
-            "Created here; fails if it already exists. Track A: check emptiness first so the",
-            "error is NoteAlreadySpent (REQ-29) instead of the system \"already in use\" error."
+            "Exists once its note is spent (REQ-24). init_if_needed so a second withdrawal reaches",
+            "the handler and fails with NoteAlreadySpent (REQ-29) instead of a system error."
           ],
           "writable": true,
           "pda": {
@@ -559,117 +559,17 @@
         },
         {
           "name": "recipient_token",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "recipient"
-              },
-              {
-                "kind": "account",
-                "path": "token_program"
-              },
-              {
-                "kind": "account",
-                "path": "mint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
+          "docs": [
+            "checked and created if missing in the handler."
+          ],
+          "writable": true
         },
         {
           "name": "relayer_token",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "relayer"
-              },
-              {
-                "kind": "account",
-                "path": "token_program"
-              },
-              {
-                "kind": "account",
-                "path": "mint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
+          "docs": [
+            "checked and created if missing in the handler."
+          ],
+          "writable": true
         },
         {
           "name": "mint",
@@ -984,11 +884,6 @@
       "code": 6023,
       "name": "NotAdmin",
       "msg": "Only the pool's admin may do this"
-    },
-    {
-      "code": 6024,
-      "name": "NotImplemented",
-      "msg": "Instruction not implemented yet"
     }
   ],
   "types": [

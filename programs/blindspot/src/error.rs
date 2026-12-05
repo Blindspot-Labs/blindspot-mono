@@ -63,8 +63,4 @@ pub enum BlindspotError {
     // IX-07 set_screener
     #[msg("Only the pool's admin may do this")]
     NotAdmin, // REQ-40
-
-    // Scaffold only: remove once every instruction is implemented.
-    #[msg("Instruction not implemented yet")]
-    NotImplemented,
 }
