@@ -48,6 +48,8 @@ Public inputs, in this exact order (it is also the circuit's declaration order):
 - PDA seeds: pool `["pool", mint, deposit_amount u64 LE]`, vault `["vault", pool]`, deposit `["deposit", pool, commitment]`, nullifier `["nullifier", pool, nullifier_hash]`.
 - Pool creation (IX-01) must be signed by the program's upgrade authority, so the wallet that deploys the program creates the pools. Pass `program` (the program id) and `program_data` (PDA `[program_id]` of the BPF upgradeable loader).
 - IDL: `packages/sdk/src/idl/blindspot.json`. Track A copies it from `target/idl/` after any change to accounts, instructions or events.
+- Withdraw (IX-05): `recipient_token` and `relayer_token` must be the associated token accounts of `recipient` and `relayer` for the pool's mint; the program creates them if missing (the relayer pays rent). A wrong `recipient_token` fails with WrongRecipientAccount (REQ-32).
+- Withdraw needs about 197,000 compute units, so the relayer must add a ComputeBudget `SetComputeUnitLimit` of at least 250,000.
 - Events: `DepositMade`, `DepositApproved`, `DepositDeclined`, `Withdrawal`, `DepositRefunded`, `ScreenerChanged`. `Withdrawal` never carries a commitment or leaf index (REQ-46).
 
 ## 6. Test defaults
