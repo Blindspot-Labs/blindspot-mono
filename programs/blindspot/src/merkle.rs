@@ -116,7 +116,7 @@ pub fn init_tree(pool: &mut Pool) {
     for i in 0..TREE_DEPTH {
         pool.filled_subtrees[i] = ZEROS[i];
     }
-    pool.roots = [[0u8; 32]; ROOT_HISTORY];
+    pool.roots.fill([0u8; 32]);
     pool.roots[0] = empty_root();
     pool.current_root_index = 0;
     pool.next_leaf_index = 0;

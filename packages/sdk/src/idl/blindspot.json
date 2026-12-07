@@ -1106,7 +1106,10 @@
       "name": "Pool",
       "docs": [
         "PDA [\"pool\", mint, deposit_amount (u64 LE)].",
-        "Created by IX-01; changed by IX-03, IX-05 and IX-07."
+        "Created by IX-01; changed by IX-03, IX-05 and IX-07.",
+        "",
+        "The two arrays are boxed so deserialising a Pool stays within the 4096-byte SBF stack frame.",
+        "Borsh writes a Box exactly like its contents, so the account layout is unaffected."
       ],
       "type": {
         "kind": "struct",

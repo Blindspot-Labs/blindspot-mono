@@ -49,8 +49,8 @@ fn tree_fixture_matches_program_insertion() {
         max_relayer_fee: 0,
         pending_timeout: 1,
         next_leaf_index: 0,
-        filled_subtrees: [[0; 32]; blindspot::constants::TREE_DEPTH],
-        roots: [[0; 32]; blindspot::constants::ROOT_HISTORY],
+        filled_subtrees: Box::new([[0; 32]; blindspot::constants::TREE_DEPTH]),
+        roots: Box::new([[0; 32]; blindspot::constants::ROOT_HISTORY]),
         current_root_index: 0,
         withdrawals: 0,
         bump: 0,
@@ -71,4 +71,28 @@ fn tree_fixture_matches_program_insertion() {
         assert_eq!(index as u64, leaf["index"].as_u64().unwrap());
         assert_eq!(hex(&root), hex_of(&leaf["root"]), "root after leaf {index}");
     }
+}
+
+/// Pool's hand-written INIT_SPACE must equal its serialised size.
+#[test]
+fn pool_space_matches_serialized_size() {
+    use anchor_lang::{AnchorSerialize, Space};
+    let pool = blindspot::state::Pool {
+        admin: Default::default(),
+        screener: Default::default(),
+        mint: Default::default(),
+        deposit_amount: 0,
+        max_relayer_fee: 0,
+        pending_timeout: 0,
+        next_leaf_index: 0,
+        filled_subtrees: Box::new([[0; 32]; blindspot::constants::TREE_DEPTH]),
+        roots: Box::new([[0; 32]; blindspot::constants::ROOT_HISTORY]),
+        current_root_index: 0,
+        withdrawals: 0,
+        bump: 0,
+        vault_bump: 0,
+    };
+    let mut bytes = Vec::new();
+    pool.serialize(&mut bytes).unwrap();
+    assert_eq!(bytes.len(), blindspot::state::Pool::INIT_SPACE);
 }
