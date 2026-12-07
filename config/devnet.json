@@ -1,0 +1,13 @@
+{
+  "cluster": "devnet",
+  "programId": "7u1w2TZSbg71inu34q2rp5ZwriBwifJ5MAGxCjZbbsa5",
+  "mint": "D23yQixFLubQ5xdtWtPKxt1V2T93rbmQjy24PUauSGaW",
+  "poolCreatedIn": "2YootaNuXcVWLNtvSdHSBftc4njRUXgkcJJL6RxmNdfF5HyzG2vXqYc8qgVidSjxUtuksuHvyANeiwdGo4XCoeik",
+  "pool": "EKqcGQBMvu3S3LGFfAvFwFZPaobLNzdjHU9ahbTsGz8Z",
+  "vault": "7CZFgXF4ncCxVFtPwLbX96bL5acKcVrpisvWign25Len",
+  "admin": "gz8k5Mq53YZdYGS2gA6iygwxt7vtG82mLRdEv6pvQ5N",
+  "screener": "4UVutzNhfWnXR7DjrotevwaJtTvcavy5Xs9AFbNcRiCz",
+  "depositAmount": "100000000",
+  "maxRelayerFee": "1000000",
+  "pendingTimeoutSeconds": "604800"
+}
