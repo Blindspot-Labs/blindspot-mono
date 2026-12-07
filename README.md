@@ -33,6 +33,21 @@ cargo test -p blindspot --features insecure-test-setup
 
 The verifying key in `programs/blindspot/src/vk.rs` comes from a single-contributor dev setup, so the program refuses to compile without the `insecure-test-setup` feature. That is acceptable for tests and the devnet demo, where no real money is at stake. Never deploy this key to mainnet; mainnet needs a multi-party trusted setup.
 
+## Devnet
+
+The program is live on devnet. Addresses (program, test USDC mint, pool, vault, screener) are in [`config/devnet.json`](config/devnet.json).
+
+Devnet only accepts SBPF v3 programs (SIMD-0500), which needs Solana CLI 4.3.0 or newer. To upgrade the program:
+
+```bash
+npm run build:devnet
+solana program deploy target/deploy-v3/blindspot.so --program-id 7u1w2TZSbg71inu34q2rp5ZwriBwifJ5MAGxCjZbbsa5 -u devnet
+```
+
+The wallet must be the upgrade authority. Do not deploy if the build prints a stack frame error. The tests still use the v0 build from `anchor build`, because the LiteSVM version that runs on Rust 1.89 cannot load v3 programs.
+
+`npm run setup:devnet` creates the test mint and pool. It reuses whatever already exists, so it is safe to re-run.
+
 ## Timeline
 
 | Dates | Milestone |
