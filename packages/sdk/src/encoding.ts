@@ -12,6 +12,18 @@ export function toBytes32BE(value: bigint): Uint8Array {
   return out;
 }
 
+/** 32-byte big-endian encoding of any value below 2^256 (no field check). For curve point coordinates. */
+export function coordToBytes32BE(value: bigint): Uint8Array {
+  if (value < 0n || value >= 1n << 256n) throw new Error("value does not fit in 32 bytes");
+  const out = new Uint8Array(32);
+  let v = value;
+  for (let i = 31; i >= 0; i--) {
+    out[i] = Number(v & 0xffn);
+    v >>= 8n;
+  }
+  return out;
+}
+
 export function fromBytesBE(bytes: Uint8Array): bigint {
   let v = 0n;
   for (const b of bytes) v = (v << 8n) | BigInt(b);
