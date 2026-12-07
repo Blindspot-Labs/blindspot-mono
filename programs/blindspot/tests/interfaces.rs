@@ -33,3 +33,42 @@ fn zero_table_is_correct() {
         assert_eq!(ZEROS[i + 1], hash_pair(&ZEROS[i], &ZEROS[i]).unwrap(), "ZEROS[{}]", i + 1);
     }
 }
+
+/// fixtures/tree.json (Track B): the program's own insertion gives the same root after every leaf.
+#[test]
+fn tree_fixture_matches_program_insertion() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/tree.json");
+    let tree: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let hex_of = |v: &serde_json::Value| v.as_str().unwrap().trim_start_matches("0x").to_string();
+
+    let mut pool = blindspot::state::Pool {
+        admin: Default::default(),
+        screener: Default::default(),
+        mint: Default::default(),
+        deposit_amount: 1,
+        max_relayer_fee: 0,
+        pending_timeout: 1,
+        next_leaf_index: 0,
+        filled_subtrees: [[0; 32]; blindspot::constants::TREE_DEPTH],
+        roots: [[0; 32]; blindspot::constants::ROOT_HISTORY],
+        current_root_index: 0,
+        withdrawals: 0,
+        bump: 0,
+        vault_bump: 0,
+    };
+    blindspot::merkle::init_tree(&mut pool);
+    assert_eq!(hex(&blindspot::merkle::empty_root()), hex_of(&tree["emptyRoot"]));
+
+    let leaves = tree["leaves"].as_array().unwrap();
+    assert!(!leaves.is_empty());
+    for leaf in leaves {
+        let commitment = hex_of(&leaf["commitment"]);
+        let mut bytes = [0u8; 32];
+        for (i, b) in bytes.iter_mut().enumerate() {
+            *b = u8::from_str_radix(&commitment[2 * i..2 * i + 2], 16).unwrap();
+        }
+        let (index, root) = blindspot::merkle::insert(&mut pool, bytes).unwrap();
+        assert_eq!(index as u64, leaf["index"].as_u64().unwrap());
+        assert_eq!(hex(&root), hex_of(&leaf["root"]), "root after leaf {index}");
+    }
+}
