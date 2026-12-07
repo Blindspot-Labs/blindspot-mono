@@ -15,6 +15,7 @@
     "build:circuits": "npm run build --workspace circuits",
     "build:sdk": "npm run build --workspace @blindspot/sdk",
     "setup:devnet": "node scripts/setup-devnet.mjs",
+    "flow:devnet": "npm run build -w @blindspot/sdk && node scripts/devnet-flow.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
