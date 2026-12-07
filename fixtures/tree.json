@@ -1,0 +1,32 @@
+{
+  "description": "Approved-set tree, depth 20, Poseidon(left, right), empty leaf 0. Leaves inserted in order; root after each insert.",
+  "depth": 20,
+  "emptyRoot": "0x2134e76ac5d21aab186c2be1dd8f84ee880a1e46eaf712f9d371b6df22191f3e",
+  "leaves": [
+    {
+      "index": 0,
+      "commitment": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "root": "0x137270f386421f156b0a67bb3725d7c08e192ed6213a988bf721ec1cd5ac0916"
+    },
+    {
+      "index": 1,
+      "commitment": "0x0000000000000000000000000000000000000000000000000000000000000002",
+      "root": "0x2dae86b9e0e230ee07430d74419d9c099900884adf419cfa28b6385347347976"
+    },
+    {
+      "index": 2,
+      "commitment": "0x0000000000000000000000000000000000000000000000000000000000000003",
+      "root": "0x2483316ece47e1b749c99d144d80bd18122eae426205d8319bddd189ddd999d0"
+    },
+    {
+      "index": 3,
+      "commitment": "0x0000000000000000000000000000000000000000000000000000000000000004",
+      "root": "0x08f3e6b4e37b5ab1edba9fdd2c32923e5178af004e5e8c69dc29d9d18ea23139"
+    },
+    {
+      "index": 4,
+      "commitment": "0x0000000000000000000000000000000000000000000000000000000000000005",
+      "root": "0x1872607cbfc795292a0dc3809ab320c6754ec9bc87aefd75a52ccd5f6b5453be"
+    }
+  ]
+}
