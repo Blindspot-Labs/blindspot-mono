@@ -18,6 +18,12 @@ function getPoseidon(): Promise<any> {
   return p;
 }
 
+/** A synchronous Poseidon hash, for code that hashes many times (the Merkle tree). */
+export async function getHasher(): Promise<(inputs: bigint[]) => bigint> {
+  const p = await getPoseidon();
+  return (inputs) => p.F.toObject(p(inputs)) as bigint;
+}
+
 /** Poseidon hash (circomlib parameters, BN254) of the given field elements. */
 export async function poseidonHash(inputs: bigint[]): Promise<bigint> {
   const p = await getPoseidon();
