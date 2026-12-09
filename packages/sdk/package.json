@@ -10,5 +10,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && cd ../.. && node --test packages/sdk/dist/*.test.js"
+  },
+  "dependencies": {
+    "circomlibjs": "^0.1.7"
   }
 }
