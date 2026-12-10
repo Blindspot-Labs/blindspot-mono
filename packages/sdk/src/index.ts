@@ -4,6 +4,7 @@ export { default as IDL } from "./idl/blindspot.json" with { type: "json" };
 export * from "./prover.js";
 export * from "./note.js";
 export * from "./tree.js";
+export * from "./instructions.js";
 
 // TODO(Track B):
 // - note.ts: random nullifier + secret, commitment = Poseidon(nullifier, secret), nullifierHash = Poseidon(nullifier)
