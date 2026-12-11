@@ -16,7 +16,9 @@
     "build:sdk": "npm run build --workspace @blindspot/sdk",
     "setup:devnet": "node scripts/setup-devnet.mjs",
     "flow:devnet": "npm run build -w @blindspot/sdk && node scripts/devnet-flow.mjs",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "faucet:devnet": "node scripts/faucet-devnet.mjs",
+    "screener": "npm run build -w @blindspot/screener && node services/screener/dist/index.js"
   },
   "devDependencies": {
     "@solana/spl-token": "^0.4.14",
