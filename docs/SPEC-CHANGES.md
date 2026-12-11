@@ -1,6 +1,6 @@
 # Changes since spec.pdf
 
-`docs/spec.pdf` is the version submitted for Capstone Assignment 2. The program follows it except for the changes below, found during implementation and code review. Fold them into the next version of the spec.
+`docs/spec.pdf` is the version submitted for Capstone Assignment 2. The program follows it except for the changes below, found during implementation and code review. These changes are also in Appendix A of `docs/spec.pdf`; the original pages are unchanged.
 
 ## Changed
 
