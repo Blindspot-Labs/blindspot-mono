@@ -1,0 +1,4 @@
+{
+  "description": "Payer addresses the screener always declines. Edited by hand; the screener reloads it every poll. Used instead of, or together with, Chainalysis (CHAINALYSIS_API_KEY).",
+  "addresses": []
+}
