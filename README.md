@@ -46,7 +46,18 @@ solana program deploy target/deploy-v3/blindspot.so --program-id 7u1w2TZSbg71inu
 
 The wallet must be the upgrade authority. Do not deploy if the build prints a stack frame error. The tests still use the v0 build from `anchor build`, because the LiteSVM version that runs on Rust 1.89 cannot load v3 programs.
 
-`npm run setup:devnet` creates the test mint and pool. It reuses whatever already exists, so it is safe to re-run.
+Devnet commands (run from the repo root):
+
+| Command | What it does |
+| --- | --- |
+| `npm run setup:devnet` | Creates the test mint and pool; reuses whatever already exists |
+| `npm run status:devnet` | Health check before a demo |
+| `npm run faucet:devnet -- <address> [usdc] [sol]` | Sends test USDC and SOL to a wallet |
+| `npm run screener` | Runs the screening service (`-- --once` for a single pass) |
+| `npm run demo:sanctioned` | A blocklisted wallet deposits, is declined and reclaims |
+| `npm run flow:devnet` | Deposit, approve and withdraw with the fixture note |
+
+The demo plan is in [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Timeline
 
