@@ -1,4 +1,7 @@
 {
   "description": "Payer addresses the screener always declines. Edited by hand; the screener reloads it every poll. Used instead of, or together with, Chainalysis (CHAINALYSIS_API_KEY).",
-  "addresses": []
+  "addresses": [
+    "BtzU5gfPZYshvQFgqfwEtVQHPuDA7cow9zVcEUNEDqAB"
+  ],
+  "demo": "BtzU5g...DqAB is a devnet demo wallet standing in for a sanctioned address (keypair: ~/.config/solana/blindspot-demo-sanctioned.json on Rahul's machine). Not a real sanctioned address."
 }
