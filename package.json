@@ -6,7 +6,8 @@
   "workspaces": [
     "packages/*",
     "services/*",
-    "circuits"
+    "circuits",
+    "app"
   ],
   "scripts": {
     "build:program": "anchor build -- --features insecure-test-setup",
