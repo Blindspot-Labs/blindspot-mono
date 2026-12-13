@@ -54,10 +54,23 @@ Devnet commands (run from the repo root):
 | `npm run status:devnet` | Health check before a demo |
 | `npm run faucet:devnet -- <address> [usdc] [sol]` | Sends test USDC and SOL to a wallet |
 | `npm run screener` | Runs the screening service (`-- --once` for a single pass) |
+| `npm run relayer` | Runs the relayer on port 8787 (key: `services/relayer/relayer-keypair.json`) |
+| `npm run dev -w @blindspot/app` | Runs the app (copy `app/.env.example` to `app/.env` first) |
 | `npm run demo:sanctioned` | A blocklisted wallet deposits, is declined and reclaims |
 | `npm run flow:devnet` | Deposit, approve and withdraw with the fixture note |
 
 The demo plan is in [`docs/DEMO.md`](docs/DEMO.md).
+
+### Proving files
+
+Withdrawals need `withdraw.wasm` and `withdraw_final.zkey` from the dev trusted setup that `programs/blindspot/src/vk.rs` was generated from. They are not in git (the key is 5 MB); the team shares them privately. Check them against these SHA-256 hashes, then copy both into `app/public/zk/` and `circuits/build/` (`withdraw.wasm` goes in `circuits/build/withdraw_js/`):
+
+```
+4c3612d3ff194f9d5f86e01f7cefb8e2964195d25c75d8aa9a32f43c8a073ec5  withdraw.wasm
+ae922b2b3a56a03662a98f10605d92a7ef8c5d0c58dab2989a7744f6cd2770d7  withdraw_final.zkey
+```
+
+The key's hash is also recorded in `vk.rs` (`VERIFYINGKEY_PROVING_KEY_SHA256`). Running `circuits` setup again makes a different key, which needs a new `vk.rs`, a program upgrade and a new fixture proof (`node circuits/scripts/prove-fixture.mjs`).
 
 ## Timeline
 

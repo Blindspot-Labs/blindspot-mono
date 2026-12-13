@@ -9,13 +9,13 @@ Everything runs on devnet. Addresses are in `config/devnet.json`.
 | Rahul | `npm run status:devnet` prints `ready` (add `RELAYER_ADDRESS=<relayer>` to check the relayer's SOL too). |
 | Rahul | `npm run faucet:devnet -- <presenter wallet>` gives the demo wallet test USDC and SOL. Set the wallet (Phantom or Backpack) to devnet. |
 | Rahul | The sanctioned demo wallet still has at least 100 USDC: `npm run faucet:devnet -- BtzU5gfPZYshvQFgqfwEtVQHPuDA7cow9zVcEUNEDqAB 200 0.05`. |
-| Swastik | The relayer is funded (at least 0.1 SOL) and reachable from the app; the app loads `withdraw.wasm` and `withdraw_final.zkey`. |
+| Rahul | The relayer key (`services/relayer/relayer-keypair.json`) has at least 0.1 SOL. The proving files are in `app/public/zk/` (see the README's Proving files section). |
 | Both | One full rehearsal of the script below, timed. Record it as the backup video. |
 
 ## On the day, in this order
 
 1. `npm run screener` in its own terminal, left visible: every decision is printed as one line.
-2. Start the relayer (Swastik) and the app.
+2. `npm run relayer` and `npm run dev -w @blindspot/app` (with `VITE_RELAYER_URL=http://localhost:8787` in `app/.env`), each in its own terminal.
 3. `npm run status:devnet`: must print `ready`.
 4. Open the pool on the explorer in a tab: https://explorer.solana.com/address/EKqcGQBMvu3S3LGFfAvFwFZPaobLNzdjHU9ahbTsGz8Z?cluster=devnet
 
