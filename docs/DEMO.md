@@ -32,7 +32,7 @@ The screener waits 30 seconds before deciding (`SCREENING_DELAY_SECONDS`). For a
 | 5 | A sanctioned wallet tries the same. | `npm run demo:sanctioned`. The screener prints `decline`; the payer can only take the money back, publicly, to the same wallet. |
 | 6 | Bob withdraws to a brand-new wallet. He proves in the browser that his note is in the approved set, without saying which one. | Withdraw in the app, through the relayer. |
 | 7 | On the explorer, the withdrawal comes from the relayer and goes to a fresh wallet. Nothing links it to Alice's deposit. | Open the withdraw transaction. |
-| 8 | Fifty requirements, each with a test, plus fuzz tests that throw thousands of random actions at the rules. | Show `cargo test` output, or the spec appendix. |
+| 8 | Fifty requirements, each with a test, plus fuzz tests that throw thousands of random actions at the rules, and 32 tests that run against the live devnet program. | Show the test screenshots in the README, or run `npm run test:devnet` (about 40 seconds; stop the screener first). |
 
 ## If something breaks
 
