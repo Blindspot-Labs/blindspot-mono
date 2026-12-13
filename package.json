@@ -13,6 +13,7 @@
     "build:program": "anchor build -- --features insecure-test-setup",
     "build:devnet": "cargo build-sbf --arch v3 --manifest-path programs/blindspot/Cargo.toml --sbf-out-dir target/deploy-v3 --features insecure-test-setup",
     "test:program": "anchor build -- --features insecure-test-setup && cargo test -p blindspot --features insecure-test-setup",
+    "test:devnet": "npm run build -w @blindspot/sdk && node --test --test-force-exit --test-reporter=spec tests/devnet/pool.test.mjs",
     "build:circuits": "npm run build --workspace circuits",
     "build:sdk": "npm run build --workspace @blindspot/sdk",
     "setup:devnet": "node scripts/setup-devnet.mjs",

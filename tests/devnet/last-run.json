@@ -1,0 +1,33 @@
+{
+  "ranAt": "2026-12-13T13:47:47.463Z",
+  "transactions": [
+    {
+      "step": "deposit",
+      "explorer": "https://explorer.solana.com/tx/2DLD7vYtvKquTUx3GcYrYsbKPLeirLKYvah5i2kHSyWENtBNedbcFxHBGtDQJ6cjKhofcV9Cm3BMYrspsewQzRrq?cluster=devnet"
+    },
+    {
+      "step": "approve",
+      "explorer": "https://explorer.solana.com/tx/53GMYdabnvsuh4rhyASu8yAajtWa41QdNMs7SMdByASnuT5HPd1F5YCHswy7pEdaNpFndr8uwZ5NgCZbcCtrfKf?cluster=devnet"
+    },
+    {
+      "step": "fund",
+      "explorer": "https://explorer.solana.com/tx/4RHT8Pb9g7G7CmezNxep8HC4HPTXRMYyYqtVzp7JZJPWNUN8KaQ5zA3v7VEbfhni5cE2wotUzcZb3f7CTCRLmC3s?cluster=devnet"
+    },
+    {
+      "step": "withdraw",
+      "explorer": "https://explorer.solana.com/tx/2WWDYCyNnwghf9d3ormLxMqTWXqWiZMsBE8qoG34HQDeUQtJTE1dDUHLnWtHjoJ1zTrR3S1JsphkzoSjrq5YPSzu?cluster=devnet"
+    },
+    {
+      "step": "deposit",
+      "explorer": "https://explorer.solana.com/tx/2VbdtXJvwbn2USGxH6ADsUfvVqSuiDTAj4aPhrVCVb7vs2Dq7QUt7bKtkjJsQhhURvFDQXUjhWxR2oaa36osE7A3?cluster=devnet"
+    },
+    {
+      "step": "decline",
+      "explorer": "https://explorer.solana.com/tx/2t3PugQsskvrHh4PT99aKKmfHiUYE1vmzS3c8GrQEYSnnavj2WmWiGqNyT2XVDPVmHAwfuZHLNqEmorbMYoPUPSp?cluster=devnet"
+    },
+    {
+      "step": "reclaim",
+      "explorer": "https://explorer.solana.com/tx/2bXB6C93R63fc5NJqvUG1G3isi5zZPUeBxTgXywwaozmkcjG575ofqntduVBVaXyqEtUqbDTcgab8qBtnxHohW3c?cluster=devnet"
+    }
+  ]
+}
