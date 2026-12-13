@@ -38,10 +38,26 @@ async function openCache(): Promise<Cache | null> {
   }
 }
 
-async function fetchOne(url: string, cache: Cache | null, add: (loaded: number, total: number) => void): Promise<Blob> {
+/** First bytes of each file: wasm modules start with "\0asm", snarkjs proving keys with "zkey". */
+const MAGIC: Record<"wasm" | "zkey", number[]> = { wasm: [0x00, 0x61, 0x73, 0x6d], zkey: [0x7a, 0x6b, 0x65, 0x79] };
+
+/**
+ * Many hosts (and `vite dev`) answer a missing file with index.html and status 200, so a bad file must be caught
+ * by its content, or it would be cached and break every later withdrawal.
+ */
+async function hasMagic(blob: Blob, kind: "wasm" | "zkey"): Promise<boolean> {
+  const head = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+  return MAGIC[kind].every((b, i) => head[i] === b);
+}
+
+async function fetchOne(url: string, kind: "wasm" | "zkey", cache: Cache | null, add: (loaded: number, total: number) => void): Promise<Blob> {
   const hit = await cache?.match(url).catch(() => undefined);
-  if (hit) return hit.blob();
-  const res = await fetch(url);
+  if (hit) {
+    const cached = await hit.blob();
+    if (await hasMagic(cached, kind)) return cached;
+    await cache?.delete(url).catch(() => undefined); // a bad copy from an earlier version of this code
+  }
+  const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error(`Couldn't download the proving files (HTTP ${res.status}). Check VITE_WASM_URL and VITE_ZKEY_URL.`);
   const total = Number(res.headers.get("content-length")) || 0;
   add(0, total);
@@ -60,6 +76,9 @@ async function fetchOne(url: string, cache: Cache | null, add: (loaded: number, 
     blob = await res.blob();
     add(blob.size, 0);
   }
+  if (!(await hasMagic(blob, kind))) {
+    throw new Error(`The proving file at ${url} is missing or not a ${kind} file. Copy withdraw.wasm and withdraw_final.zkey into app/public/zk/ (see README).`);
+  }
   await cache?.put(url, new Response(blob)).catch(() => undefined);
   return blob;
 }
@@ -77,7 +96,7 @@ export function loadProvingFiles(): Promise<{ wasm: string; zkey: string }> {
       emit({ loaded, total });
     };
     try {
-      const [wasm, zkey] = await Promise.all([fetchOne(CONFIG.wasmUrl, cache, add), fetchOne(CONFIG.zkeyUrl, cache, add)]);
+      const [wasm, zkey] = await Promise.all([fetchOne(CONFIG.wasmUrl, "wasm", cache, add), fetchOne(CONFIG.zkeyUrl, "zkey", cache, add)]);
       return { wasm: URL.createObjectURL(wasm), zkey: URL.createObjectURL(zkey) };
     } finally {
       emit(null);
