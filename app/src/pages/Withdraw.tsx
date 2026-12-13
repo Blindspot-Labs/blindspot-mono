@@ -65,13 +65,26 @@ export function Withdraw({ preselect }: { preselect?: string }) {
 
   // Relayer quote first: its address and fee are bound into the proof (PRD 7).
   useEffect(() => {
+    // Keeps retrying while the relayer is unreachable, so starting it after the page loads still works.
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = () =>
+      getRelayerQuote(wallet.publicKey)
+        .then((q) => {
+          if (cancelled) return;
+          setQuote(q);
+          setQuoteErr(null);
+        })
+        .catch((e) => {
+          if (cancelled) return;
+          setQuoteErr(friendlyError(e).title);
+          timer = setTimeout(load, 5000);
+        });
     setQuoteErr(null);
-    getRelayerQuote(wallet.publicKey)
-      .then((q) => !cancelled && setQuote(q))
-      .catch((e) => !cancelled && setQuoteErr(friendlyError(e).title));
+    load();
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [wallet.publicKey]);
 
