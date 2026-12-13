@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm install",
+  "buildCommand": "npm run build -w @blindspot/sdk && npm run build -w @blindspot/app",
+  "outputDirectory": "app/dist",
+  "headers": [
+    {
+      "source": "/zk/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}
