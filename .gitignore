@@ -28,3 +28,7 @@ id.json
 .DS_Store
 .vscode/
 .idea/
+
+# The app serves the dev proving files publicly; keep them in git so hosted builds have them
+!app/public/zk/withdraw.wasm
+!app/public/zk/withdraw_final.zkey
