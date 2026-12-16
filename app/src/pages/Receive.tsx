@@ -184,7 +184,6 @@ function ShareLink({ note, amount, onBack }: { note: SavedNote; amount: string; 
         </div>
         <div className="share__side">
           {s && <StatusPill note={s} />}
-          <p className="fine">The link doesn't contain your recovery note, so it's safe to send. Anyone who has it can pay you.</p>
           {canNotify && perm !== "granted" && perm !== "denied" && (
             <Button variant="quiet" onClick={async () => setPerm(await Notification.requestPermission())}>
               Notify me when it's paid
