@@ -481,3 +481,31 @@ a.btn { text-decoration: none; }
   .hero__title em { animation: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* App pages: the page on the left, the pool (and its eye) on the right */
+.main--home { max-width: none; padding: 0; display: block; }
+.shell:not(.shell--home) .main { display: block; max-width: 1200px; padding: 32px 24px 56px; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 24px; align-items: start; }
+.workspace__main { min-width: 0; }
+.workspace .panel, .workspace .panel--wide { width: 100%; }
+.poolcard { position: sticky; top: 84px; background: #0f1216; color: #e6e9ee; border-radius: 24px; padding: 18px; box-shadow: 0 30px 60px -30px rgba(15, 18, 22, 0.45); animation: rise 0.35s ease-out both; }
+.poolcard__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.poolcard__title { font: 600 13px var(--sans); letter-spacing: 0.02em; }
+.poolcard__status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: #c3c8d0; background: rgba(255, 255, 255, 0.06); padding: 5px 10px; border-radius: 999px; }
+.poolcard__status i { width: 7px; height: 7px; border-radius: 50%; background: #5be3b0; }
+.poolcard__status--fly i { background: #f2b544; animation: pulse 1.4s ease-in-out infinite; }
+.poolcard__status--scan i, .poolcard__status--focus i, .poolcard__status--release i { background: #8cc2de; animation: pulse 1s ease-in-out infinite; }
+.poolcard__status--closed i { background: #6b7280; }
+.poolcard__status--worried i { background: #e0806f; }
+.poolcard__eye { display: block; width: 100%; aspect-ratio: 1 / 1; margin-top: 4px; }
+.poolcard__stats { display: flex; gap: 10px; margin-top: 6px; }
+.poolcard__stats div { flex: 1; display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); }
+.poolcard__stats b { font: 500 18px var(--mono); color: #e6e9ee; }
+.poolcard__stats span { font-size: 12px; color: #9ba1aa; }
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .poolcard { position: relative; top: 0; order: -1; padding: 14px; border-radius: 20px; }
+  .poolcard__eye { aspect-ratio: 2 / 1; }
+  .poolcard__stats { display: none; }
+}
+@media (max-width: 760px) { .shell:not(.shell--home) .main { padding: 16px 12px 32px; } }

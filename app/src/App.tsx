@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
-import { CONFIG, TOKEN_SYMBOL } from "./config";
+import { CONFIG } from "./config";
 import { useHashRoute } from "./hooks/useHashRoute";
-import { formatUnits } from "./lib/format";
 import { useChain } from "./state/ChainContext";
 import { useScene } from "./scene/SceneContext";
 import { useDemoMode } from "./hooks/useDemoMode";
 import { useScrolled } from "./hooks/useMotion";
 import { Wordmark } from "./components/Wordmark";
+import { PoolCard } from "./components/PoolCard";
 import { Home } from "./pages/Home";
 import { Receive } from "./pages/Receive";
 import { Pay } from "./pages/Pay";
@@ -18,7 +18,7 @@ import { Button, Notice, Panel } from "./components/ui";
 
 export default function App() {
   const [page, ...rest] = useHashRoute();
-  const { status, error, pool, decimals } = useChain();
+  const { status, error, pool } = useChain();
   const scene = useScene();
   // Home: the flock is the picture on the right. App pages: it moves into the right margin, beside the form.
   useEffect(() => (page ? scene.setFocus(0.85, 0.72) : scene.setFocus(0.73, 1)), [page, scene]);
@@ -66,20 +66,16 @@ export default function App() {
         {demo && <i className="ribbon__demo" title="Shift+D to turn off">Demo animation</i>}
       </div>
       <Header page={page} />
-      <main className="main">{content}</main>
-      <footer className="foot">
-        <div className="foot__stats">
-          <span>
-            <b>{pool?.nextLeafIndex ?? "–"}</b> payments in pool
-          </span>
-          <span>
-            <b>{pool ? pool.withdrawals.toString() : "–"}</b> withdrawals
-          </span>
-          <span>
-            <b>{pool ? formatUnits(pool.depositAmount, decimals) : "–"}</b> {TOKEN_SYMBOL} per payment
-          </span>
-        </div>
-      </footer>
+      {page ? (
+        <main className="main">
+          <div className="workspace">
+            <div className="workspace__main">{content}</div>
+            <PoolCard />
+          </div>
+        </main>
+      ) : (
+        <main className="main main--home">{content}</main>
+      )}
     </div>
   );
 }
