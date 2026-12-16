@@ -19,23 +19,6 @@ export function Home() {
           </div>
         </div>
       </section>
-      <ol className="how">
-        <li>
-          <span>01</span>
-          <b>Request</b>
-          <small>Send a link. Your recovery note stays on this device.</small>
-        </li>
-        <li>
-          <span>02</span>
-          <b>Screened</b>
-          <small>Each payment is checked against sanctions lists before it joins the pool.</small>
-        </li>
-        <li>
-          <span>03</span>
-          <b>Withdraw</b>
-          <small>A zero-knowledge proof releases it to any wallet. A relayer pays the gas.</small>
-        </li>
-      </ol>
     </div>
   );
 }
