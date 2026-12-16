@@ -28,7 +28,7 @@ function contentSecurityPolicy(env: Record<string, string>): Plugin {
     `connect-src ${[...connect].join(" ")}`,
     "img-src 'self' data:",
     "style-src 'self' 'unsafe-inline'",
-    "font-src 'self'",
+    "font-src 'self' data:",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",
