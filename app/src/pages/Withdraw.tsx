@@ -231,7 +231,6 @@ export function Withdraw({ preselect }: { preselect?: string }) {
           </div>
         </div>
         {result.mock && <Notice tone="warn">Test mode: nothing was sent on-chain. Set VITE_RELAYER_URL to a relayer, or to "self", to withdraw for real.</Notice>}
-        <p className="fine">Nothing in this withdrawal points to the original payment.</p>
         <div className="actions">
           <Button variant="primary" onClick={() => { setResult(null); setSteps(null); setDest(""); setPicked(""); }}>Withdraw another</Button>
           <Button variant="ghost" onClick={() => (window.location.hash = "#/notes")}>Your requests</Button>
