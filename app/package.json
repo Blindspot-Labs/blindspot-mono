@@ -9,7 +9,7 @@
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "preview": "vite preview --port 4173",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test --experimental-strip-types src/lib/noteText.test.ts src/lib/format.test.ts src/lib/backup.test.ts"
+    "test": "node --test --experimental-strip-types src/lib/noteText.test.ts src/lib/format.test.ts src/lib/backup.test.ts src/lib/eyeState.test.ts"
   },
   "dependencies": {
     "@blindspot/sdk": "*",
