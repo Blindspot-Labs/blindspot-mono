@@ -347,8 +347,7 @@ html:has(.shell--home), html:has(.shell--home) body { background: #07080c; }
 .hero__eye { display: block; width: 100%; aspect-ratio: 1440 / 560; min-height: 300px; }
 .hero__copy { position: relative; max-width: 880px; margin: -56px auto 0; padding: 0 24px; text-align: center; animation: fade-up 0.8s 0.2s cubic-bezier(0.2, 0.75, 0.2, 1) both; }
 .hero__title { font: 650 clamp(40px, 5vw, 60px)/1.02 var(--display); letter-spacing: -0.045em; margin: 0; }
-.hero__lede { margin: 16px auto 0; max-width: 480px; font-size: 17px; line-height: 1.55; color: #a6a39c; }
-.hero__actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
+.hero__actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
 .btn--cta { height: 52px; padding: 0 26px; font-size: 15.5px; }
 .shell--home .btn--primary { background: #ffd27a; color: #241800; box-shadow: 0 12px 32px -14px rgba(255, 210, 122, 0.55); }
 .shell--home .btn--primary:hover:not(:disabled) { background: #ffdc94; }

@@ -9,9 +9,6 @@ export function Home() {
         <LivingEye variant="hero" className="hero__eye" label="An eye made of birds that follows your cursor" />
         <div className="hero__copy">
           <h1 className="hero__title">Get paid. Stay unseen.</h1>
-          <p className="hero__lede">
-            A private payment link for USDC. Payments are screened, then pooled, so your withdrawal can't be traced to the payer.
-          </p>
           <div className="hero__actions">
             <Button variant="primary" className="btn--cta" onClick={() => navigate("/receive")}>
               Request a payment
