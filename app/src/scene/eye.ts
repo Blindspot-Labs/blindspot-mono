@@ -274,7 +274,9 @@ export class BirdEye {
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
     if (!w || !h) return null;
-    const a = Math.min(w * this.pal.aw, h * this.pal.ah);
+    // On narrow canvases the eye takes more of the width.
+    const aw = w / h < 1.6 ? Math.max(this.pal.aw, 0.42) : this.pal.aw;
+    const a = Math.min(w * aw, h * this.pal.ah);
     return { w, h, cx: w / 2, cy: h * this.centerY, a, bb: a * 0.42, k: a / 400 };
   }
 
