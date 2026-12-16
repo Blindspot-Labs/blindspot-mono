@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
 import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
 import { SceneProvider } from "./scene/SceneContext";
+import { EyeProvider } from "./scene/EyeContext";
 import { ToastProvider } from "./components/Toast";
 import { CONFIG } from "./config";
 import { ChainProvider } from "./state/ChainContext";
@@ -21,13 +22,15 @@ function Root() {
       <WalletProvider wallets={wallets} autoConnect>
         <WalletModalProvider>
           <ToastProvider>
-            <SceneProvider>
-              <ChainProvider>
-                <NotesProvider>
-                  <App />
-                </NotesProvider>
-              </ChainProvider>
-            </SceneProvider>
+            <EyeProvider>
+              <SceneProvider>
+                <ChainProvider>
+                  <NotesProvider>
+                    <App />
+                  </NotesProvider>
+                </ChainProvider>
+              </SceneProvider>
+            </EyeProvider>
           </ToastProvider>
         </WalletModalProvider>
       </WalletProvider>
