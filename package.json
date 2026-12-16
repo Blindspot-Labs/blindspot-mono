@@ -21,6 +21,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "faucet:devnet": "node scripts/faucet-devnet.mjs",
     "screener": "npm run build -w @blindspot/screener && node services/screener/dist/index.js",
+    "screener:demo": "npm run build -w @blindspot/screener && SCREENING_DELAY_SECONDS=0 POLL_SECONDS=1 node services/screener/dist/index.js",
     "relayer": "npm run build -w @blindspot/relayer && node services/relayer/dist/index.js",
     "status:devnet": "npm run build -w @blindspot/sdk && node scripts/status-devnet.mjs",
     "demo:sanctioned": "npm run build -w @blindspot/sdk && node scripts/demo-sanctioned.mjs"
