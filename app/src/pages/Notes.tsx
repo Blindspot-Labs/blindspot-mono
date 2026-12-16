@@ -295,7 +295,7 @@ function CheckNote({ known }: { known: SavedNote[] }) {
           }
         }}
       >
-        <textarea className="plain-area" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="blindspot-note-v1:devnet:…" spellCheck={false} autoComplete="off" />
+        <textarea className="plain-area" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste a recovery note" spellCheck={false} autoComplete="off" />
         <div className="actions">
           <Button variant="ghost" type="submit" busy={busy} disabled={!text.trim()}>Check</Button>
           {result && !inList && (

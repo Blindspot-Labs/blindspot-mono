@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { withdrawComputeBudgetIx, withdrawIx, isKnownRoot, type Note } from "@blindspot/sdk";
 import { Amount, Button, CopyButton, ErrorNote, ExplorerLink, Field, Notice, Panel, Row, Steps, type StepState } from "../components/ui";
-import { PrivacyMeter } from "../components/PrivacyMeter";
 import { useToast } from "../components/Toast";
 import { CONFIG, TOKEN_SYMBOL } from "../config";
 import { checkDestination, checkDestinationFormat, type DestinationCheck } from "../lib/address";
@@ -35,7 +34,7 @@ export function Withdraw({ preselect }: { preselect?: string }) {
   const { connection } = useConnection();
   const wallet = useWallet();
   const { pool, decimals, vault, refreshPool } = useChain();
-  const { notes, statuses, snapshot, refresh: refreshNotes } = useNotes();
+  const { notes, statuses, refresh: refreshNotes } = useNotes();
   const ready = notes.filter((n) => statuses.get(n.commitment) === "ready");
 
   const [source, setSource] = useState<"saved" | "paste">("saved");
@@ -111,9 +110,6 @@ export function Withdraw({ preselect }: { preselect?: string }) {
   const noteText = source === "saved" ? notes.find((n) => n.commitment === picked)?.text ?? "" : pasted;
   const busy = !!steps && !result && !err;
   const canGo = !!noteText && !!check?.ok && (!check.warnings.length || ack) && !!quote && !feeTooHigh && !!pool && !busy;
-  const set = pool?.nextLeafIndex ?? 0;
-  const pickedDeposit = source === "saved" ? snapshot?.deposits.get(picked) : undefined;
-  const after = pickedDeposit && pickedDeposit.status === "approved" ? Math.max(0, set - pickedDeposit.leafIndex - 1) : null;
 
   const stepView = useMemo(() => {
     if (!steps) return null;
@@ -235,10 +231,7 @@ export function Withdraw({ preselect }: { preselect?: string }) {
           </div>
         </div>
         {result.mock && <Notice tone="warn">Test mode: nothing was sent on-chain. Set VITE_RELAYER_URL to a relayer, or to "self", to withdraw for real.</Notice>}
-        <p className="fine">
-          On the explorer, this withdrawal shows the relayer and the destination wallet. Nothing in it points to the original payment.
-          To keep it private, fund this wallet's SOL from a source that isn't linked to you.
-        </p>
+        <p className="fine">Nothing in this withdrawal points to the original payment.</p>
         <div className="actions">
           <Button variant="primary" onClick={() => { setResult(null); setSteps(null); setDest(""); setPicked(""); }}>Withdraw another</Button>
           <Button variant="ghost" onClick={() => (window.location.hash = "#/notes")}>Your requests</Button>
@@ -276,7 +269,7 @@ export function Withdraw({ preselect }: { preselect?: string }) {
         )
       ) : (
         <Field label="Recovery note" hint="It stays in this browser. Only a proof is sent.">
-          <textarea rows={3} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="blindspot-note-v1:devnet:…" spellCheck={false} autoComplete="off" disabled={busy} />
+          <textarea rows={3} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Paste your recovery note" spellCheck={false} autoComplete="off" disabled={busy} />
         </Field>
       )}
 
@@ -305,14 +298,13 @@ export function Withdraw({ preselect }: { preselect?: string }) {
         {relayerMode !== "http" && <Row label="Relayer">{relayerMode === "self" ? "Your connected wallet (test mode)" : "Test mode (nothing is sent)"}</Row>}
       </div>
       {feeTooHigh && <Notice tone="warn">The relayer fee is above the pool's limit. Refresh and try again.</Notice>}
-      {pool && <PrivacyMeter size={set} since={after} />}
 
       {stepView && <Steps steps={stepView} />}
       {err && <ErrorNote error={err} onRetry={withdraw} />}
       <Button variant="primary" busy={busy} disabled={!canGo} onClick={withdraw}>
         {receive !== null ? `Withdraw ${formatUnits(receive, decimals)} ${TOKEN_SYMBOL}` : "Withdraw"}
       </Button>
-      <p className="fine">The proof is generated on this device in a few seconds. A relayer submits the transaction, so the destination wallet needs no SOL. The relayer can see your IP address, but never your recovery note.</p>
+      <p className="fine">The proof is built on this device. A relayer pays the gas, so the new wallet needs no SOL.</p>
     </Panel>
   );
 }

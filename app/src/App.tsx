@@ -46,9 +46,6 @@ export default function App() {
 
   return (
     <div className={`shell ${!page ? "shell--home" : ""}`}>
-      <div className="ribbon" role="note">
-        <b>DEVNET</b> Devnet proof of concept. Test USDC only. Development trusted setup, not audited.
-      </div>
       <Header page={page} />
       {page ? (
         <main className="main">

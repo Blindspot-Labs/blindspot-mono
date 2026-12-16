@@ -12,7 +12,7 @@ export function downloadText(filename: string, content: string, type = "text/pla
 
 export function noteFileText(noteText: string): string {
   return [
-    "Blindspot recovery note (Solana devnet, test funds)",
+    "Blindspot recovery note",
     "",
     "This note is the only way to withdraw this payment. Anyone who has it can withdraw the money.",
     "Store it like a password. If it's lost, the payment can't be recovered.",

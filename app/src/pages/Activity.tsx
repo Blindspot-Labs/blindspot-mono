@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { reclaimDepositIx, type DepositAccount } from "@blindspot/sdk";
-import { Button, ErrorNote, ExplorerLink, Notice, Panel, Skeleton, StatusPill } from "../components/ui";
+import { Button, ErrorNote, ExplorerLink, Panel, Skeleton, StatusPill } from "../components/ui";
 import { CONFIG, TOKEN_SYMBOL } from "../config";
 import { usePolling } from "../hooks/usePolling";
 import { chainNow, fetchAllDeposits } from "../lib/chain";
@@ -123,7 +123,7 @@ export function Activity() {
           })}
         </ul>
       )}
-      <Notice tone="info">Every payment is checked against sanctions lists before it's approved. Declined payments can only be reclaimed by you. If a check takes longer than {pool ? formatDuration(Number(pool.pendingTimeout)) : "the timeout"}, you can reclaim the payment too.</Notice>
+      <p className="fine">Declined payments, and any not screened within {pool ? formatDuration(Number(pool.pendingTimeout)) : "the timeout"}, can be reclaimed here.</p>
     </Panel>
   );
 }

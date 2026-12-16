@@ -76,10 +76,10 @@ export function Pay({ poolParam, commitmentParam }: { poolParam?: string; commit
   const paidByMe = !!deposit && !!wallet.publicKey && deposit.payer.equals(wallet.publicKey);
   const missing: string[] = [];
   if (wallet.publicKey && pool && balances.sol !== undefined) {
-    if (balances.token === null) missing.push(`Your wallet has no ${TOKEN_SYMBOL} account yet. Get test USDC first.`);
+    if (balances.token === null) missing.push(`Your wallet has no ${TOKEN_SYMBOL} account yet. Add ${TOKEN_SYMBOL} first.`);
     else if (balances.token !== undefined && balances.token < pool.depositAmount)
       missing.push(`You need ${amount} ${TOKEN_SYMBOL}; you have ${formatUnits(balances.token, decimals)}.`);
-    if (balances.sol < MIN_SOL_FOR_DEPOSIT) missing.push(`You need about ${formatSol(MIN_SOL_FOR_DEPOSIT)} devnet SOL for network costs; you have ${formatSol(balances.sol)}.`);
+    if (balances.sol < MIN_SOL_FOR_DEPOSIT) missing.push(`You need about ${formatSol(MIN_SOL_FOR_DEPOSIT)} SOL for network costs; you have ${formatSol(balances.sol)}.`);
   }
 
   async function pay() {
@@ -123,8 +123,7 @@ export function Pay({ poolParam, commitmentParam }: { poolParam?: string; commit
           {amount} <small>{TOKEN_SYMBOL}</small>
         </div>
         <Steps steps={steps} />
-        {st === "pending" && <p className="fine">The payment isn't final until it's approved. If it's declined, your money comes back to you.</p>}
-        {st === "approved" && <Notice tone="ok">The recipient can now withdraw it. Their withdrawal won't be linked to your wallet on-chain.</Notice>}
+        {st === "approved" && <Notice tone="ok">The recipient can now withdraw it, with no link back to your wallet.</Notice>}
         {st === "declined" && (
           <Notice tone="warn">
             Screening declined this payment. Your money is safe: <a className="link" href="#/activity">reclaim it here</a>.
@@ -144,15 +143,7 @@ export function Pay({ poolParam, commitmentParam }: { poolParam?: string; commit
       <Row label="Pool"><ExplorerLink kind="address" id={CONFIG.pool.toBase58()} /></Row>
       <Row label="Token"><ExplorerLink kind="address" id={CONFIG.mint.toBase58()} /></Row>
       <Row label="Fees">No service fee. Network cost about {formatSol(MIN_SOL_FOR_DEPOSIT)} SOL.</Row>
-      <ol className="next">
-        <li><b>You pay</b><span>into the shared pool</span></li>
-        <li><b>Screening</b><span>sanctions check, about a minute</span></li>
-        <li><b>Approved</b><span>the recipient can withdraw</span></li>
-      </ol>
-      <p className="fine">
-        Your payment goes into a shared pool, so the recipient's withdrawal won't be linked to your wallet. Your payment itself is
-        visible on-chain, like any transfer. It's checked against sanctions lists before it's approved.
-      </p>
+      <p className="fine">Checked against sanctions lists before it joins the pool. If it's declined, it comes back to you.</p>
       {!wallet.publicKey ? (
         <div className="wallet-cta">
           <WalletMultiButton />

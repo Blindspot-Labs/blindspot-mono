@@ -33,4 +33,4 @@ export const MIN_SOL_FOR_DEPOSIT = 2_000_000n;
 /** A reclaim only pays the transaction fee. */
 export const MIN_SOL_FOR_TX = 10_000n;
 
-export const TOKEN_SYMBOL = "test USDC";
+export const TOKEN_SYMBOL = "USDC";

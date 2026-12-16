@@ -37,15 +37,15 @@ const PROGRAM_MESSAGES: Record<string, string> = {
   PendingTimeoutNotPassed: "This deposit cannot be reclaimed yet. It becomes available once the pending timeout has passed.",
   DepositAlreadyRefunded: "You already reclaimed this deposit.",
   DepositNotPending: "This deposit was already screened.",
-  "Anchor(3012)": "Your wallet has no test USDC account yet. Get test USDC first.",
+  "Anchor(3012)": "Your wallet has no USDC account yet. Add USDC first.",
   "Anchor(3007)": "This pool takes a different kind of token.",
 };
 
 const PATTERNS: [RegExp, string][] = [
   [/user rejected|rejected the request|declined|cancelled|canceled/i, "You cancelled the request in your wallet."],
   [/blockhash not found|block height exceeded|has expired|TransactionExpired/i, "The network took too long to confirm. Try again."],
-  [/insufficient lamports|no record of a prior credit|insufficient funds for (fee|rent)/i, "You need more devnet SOL for network costs."],
-  [/429|too many requests|rate limit/i, "The devnet RPC is limiting requests. Wait a few seconds and try again."],
+  [/insufficient lamports|no record of a prior credit|insufficient funds for (fee|rent)/i, "You need a little more SOL for network costs."],
+  [/429|too many requests|rate limit/i, "The network is limiting requests. Wait a few seconds and try again."],
   [/failed to fetch|networkerror|load failed|ECONNREFUSED/i, "Could not reach the network. Check your connection and try again."],
   [/wallet not connected|WalletNotConnected/i, "Connect your wallet first."],
 ];
