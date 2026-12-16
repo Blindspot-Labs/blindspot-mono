@@ -43,7 +43,7 @@ export function Pay({ poolParam, commitmentParam }: { poolParam?: string; commit
   useEffect(() => {
     void refresh();
   }, [refresh]);
-  usePolling(refresh, 4000, deposit?.status === "pending" || (!!sig && !deposit));
+  usePolling(refresh, 1000, deposit?.status === "pending" || (!!sig && !deposit));
 
   // Your payment flies with the flock while it is in the pool; the eye blinks when it's approved and lets it go if declined.
   const mine = !!deposit && (!!sig || (!!wallet.publicKey && deposit.payer.equals(wallet.publicKey)));
@@ -111,7 +111,7 @@ export function Pay({ poolParam, commitmentParam }: { poolParam?: string; commit
     const st = deposit.status;
     const steps: { label: string; state: StepState; detail?: string }[] = [
       { label: "Payment sent", state: "done" },
-      { label: "Pending screening", state: st === "pending" ? "active" : "done", detail: st === "pending" ? "Your wallet is checked against sanctions lists. This usually takes about a minute." : undefined },
+      { label: "Pending screening", state: st === "pending" ? "active" : "done" },
       {
         label: st === "refunded" ? "Declined and refunded" : st === "declined" ? "Declined" : "Approved",
         state: st === "approved" ? "done" : st === "declined" || st === "refunded" ? "error" : "idle",

@@ -62,7 +62,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
     const s = statuses.get(n.commitment);
     return !s || s === "waiting" || s === "pending";
   });
-  usePolling(refresh, 6000, open && chainStatus === "ready");
+  usePolling(refresh, 2000, open && chainStatus === "ready");
 
   // Notify when a request changes state, and let the eye react: a blink when it arrives or is approved, your bird leaves if declined.
   const eye = useEye();
