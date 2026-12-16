@@ -304,7 +304,6 @@ export function Withdraw({ preselect }: { preselect?: string }) {
       <Button variant="primary" busy={busy} disabled={!canGo} onClick={withdraw}>
         {receive !== null ? `Withdraw ${formatUnits(receive, decimals)} ${TOKEN_SYMBOL}` : "Withdraw"}
       </Button>
-      <p className="fine">The proof is built on this device. A relayer pays the gas, so the new wallet needs no SOL.</p>
     </Panel>
   );
 }

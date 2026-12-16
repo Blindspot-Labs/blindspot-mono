@@ -134,10 +134,17 @@ function SaveNote({ note, onDone }: { note: SavedNote; onDone: () => void }) {
       </div>
       <Field
         label="Confirm you saved it"
-        hint={verified ? "That matches. Your copy is good." : "Enter the last 6 characters of the note, from the copy you saved."}
+        hint={verified ? undefined : "Type the last 6 characters from your copy."}
         error={check.length >= 6 && !verified ? "That doesn't match. Check the copy you saved." : undefined}
       >
-        <input value={check} onChange={(e) => setCheck(e.target.value)} placeholder="last 6 characters" maxLength={12} autoComplete="off" spellCheck={false} disabled={!saved} />
+        <span className="inputwrap">
+          <input value={check} onChange={(e) => setCheck(e.target.value)} placeholder="last 6 characters" maxLength={12} autoComplete="off" spellCheck={false} disabled={!saved} aria-invalid={check.length >= 6 && !verified} />
+          {verified && (
+            <span className="inputwrap__ok" role="img" aria-label="Matches">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5l2.5 2.5L12 5.5" /></svg>
+            </span>
+          )}
+        </span>
       </Field>
       <label className="check">
         <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />

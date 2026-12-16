@@ -161,7 +161,11 @@ a.btn { text-decoration: none; }
 /* Recovery note card */
 .stub { position: relative; background: var(--surface-2); color: var(--text); border: 1.5px dashed var(--border-2); border-radius: 12px; padding: 16px 18px 18px; transition: transform 0.4s ease, opacity 0.4s; }
 .stub__head { display: flex; justify-content: space-between; font: 600 12px var(--sans); color: var(--text-3); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-.stub__text { display: block; margin-top: 12px; font: 500 13px/1.65 var(--mono); word-break: break-all; user-select: all; color: var(--text); }
+.stub__text { display: block; margin-top: 12px; font: 500 13px/1.65 var(--mono); word-break: break-all; user-select: text; color: var(--text); }
+.inputwrap { position: relative; display: block; }
+.inputwrap input { padding-right: 40px; }
+.inputwrap__ok { position: absolute; right: 12px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+.inputwrap__ok svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .stub--torn { transform: translateY(-6px); opacity: 0; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.5; color: var(--text-2); cursor: pointer; }
 .check input { margin-top: 3px; accent-color: var(--accent); width: 17px; height: 17px; }
