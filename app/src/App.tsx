@@ -1,15 +1,13 @@
 import { useEffect } from "react";
-import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { CONFIG, TOKEN_SYMBOL } from "./config";
 import { useHashRoute } from "./hooks/useHashRoute";
-import { useBalances } from "./hooks/useBalances";
-import { formatSol, formatUnits, shortAddress } from "./lib/format";
+import { formatUnits } from "./lib/format";
 import { useChain } from "./state/ChainContext";
 import { useScene } from "./scene/SceneContext";
 import { useDemoMode } from "./hooks/useDemoMode";
 import { useScrolled } from "./hooks/useMotion";
-import { SeedMark } from "./components/Logo";
+import { Wordmark } from "./components/Wordmark";
 import { Home } from "./pages/Home";
 import { Receive } from "./pages/Receive";
 import { Pay } from "./pages/Pay";
@@ -87,20 +85,16 @@ export default function App() {
 }
 
 function Header({ page }: { page?: string }) {
-  const wallet = useWallet();
-  const b = useBalances(wallet.publicKey);
-  const { decimals } = useChain();
   const nav: [string, string][] = [
-    ["receive", "New request"],
-    ["notes", "My requests"],
-    ["activity", "Sent payments"],
+    ["receive", "Request"],
+    ["notes", "Requests"],
     ["withdraw", "Withdraw"],
+    ["activity", "Activity"],
   ];
   return (
     <header className={useScrolled() ? "head is-scrolled" : "head"}>
-      <a className="brand" href="#/">
-        <SeedMark size={30} className="brand__mark" />
-        Blindspot
+      <a className="brand" href="#/" aria-label="Blindspot home">
+        <Wordmark />
       </a>
       <nav className="nav">
         {nav.map(([id, label]) => (
@@ -110,14 +104,6 @@ function Header({ page }: { page?: string }) {
         ))}
       </nav>
       <div className="head__right">
-        {wallet.publicKey && (
-          <div className="walletinfo mono">
-            <span className="walletinfo__net">{CONFIG.cluster}</span>
-            <span>{shortAddress(wallet.publicKey.toBase58(), 4)}</span>
-            <span>{b.sol !== undefined ? `${formatSol(b.sol)} SOL` : "…"}</span>
-            <span>{b.token !== undefined ? `${b.token === null ? "0" : formatUnits(b.token, decimals)} USDC` : "…"}</span>
-          </div>
-        )}
         <WalletMultiButton />
       </div>
     </header>
