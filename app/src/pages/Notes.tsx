@@ -28,7 +28,7 @@ export function Notes() {
   const shown = showArchived ? archived : active;
   const ready = active.filter((n) => statuses.get(n.commitment) === "ready");
   usePagePhase(requestsPhase(active.map((n) => statuses.get(n.commitment)).filter((s): s is NoteStatusLike => !!s)));
-  const unprotected = active.filter((n) => !n.exported && statuses.get(n.commitment) !== "withdrawn" && statuses.get(n.commitment) !== "rejected");
+  const unprotected = active.filter((n) => !n.backedUp && !n.exported && statuses.get(n.commitment) !== "withdrawn" && statuses.get(n.commitment) !== "rejected");
 
   return (
     <Panel eyebrow="Requests" title="Your requests and recovery notes" wide>
@@ -45,8 +45,7 @@ export function Notes() {
 
       {unprotected.length > 0 && (
         <Notice tone="warn">
-          {unprotected.length === 1 ? "1 recovery note isn't" : `${unprotected.length} recovery notes aren't`} in any backup yet. If
-          this browser's data is cleared, {unprotected.length === 1 ? "that payment" : "those payments"} can't be recovered. Download a backup below.
+          {unprotected.length === 1 ? "1 recovery note isn't" : `${unprotected.length} recovery notes aren't`} backed up. Download a backup below.
         </Notice>
       )}
       {error && <Notice tone="warn">{error}</Notice>}
@@ -117,7 +116,7 @@ function NoteRow({ note, status, joinedAfter, onPrint }: { note: SavedNote; stat
           )}
           <div className="list__meta mono">
             {shortAddress(note.commitment, 6)} · {new Date(note.createdAt).toLocaleDateString()}
-            {!note.exported && !finished && <span className="tag tag--warn">Not backed up</span>}
+            {!note.backedUp && !note.exported && !finished && <span className="tag tag--warn">Not backed up</span>}
           </div>
         </div>
         {status ? <StatusPill note={status} /> : <span className="list__meta">Checking…</span>}
