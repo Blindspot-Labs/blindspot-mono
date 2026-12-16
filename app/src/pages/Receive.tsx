@@ -197,11 +197,6 @@ function ShareLink({ note, amount, onBack }: { note: SavedNote; amount: string; 
         <code className="mono">{link}</code>
         <CopyButton text={link} label="Copy link" toastTitle="Payment link copied" />
       </div>
-      {typeof navigator.share === "function" && (
-        <Button variant="ghost" className="self-start" onClick={() => navigator.share({ title: "Payment request", text: `Pay me ${amount} privately`, url: link }).catch(() => undefined)}>
-          Share link
-        </Button>
-      )}
       <Field label="Label (optional)" hint="Only you see this.">
         <input value={label} onChange={(e) => setLabel(e.target.value)} onBlur={() => updateNote(note.commitment, { label: label.trim().slice(0, 60) || undefined })} placeholder="Add a label" maxLength={60} />
       </Field>
