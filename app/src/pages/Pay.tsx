@@ -8,11 +8,12 @@ import { navigate } from "../hooks/useHashRoute";
 import { useBalances } from "../hooks/useBalances";
 import { usePolling } from "../hooks/usePolling";
 import { friendlyError, type Friendly } from "../lib/errors";
-import { formatSol, formatUnits, shortAddress } from "../lib/format";
+import { formatSol, formatUnits } from "../lib/format";
 import { parsePayParams } from "../lib/link";
 import { sendWithWallet } from "../lib/tx";
 import { useChain } from "../state/ChainContext";
-import { useScene } from "../scene/SceneContext";
+import { useEye, usePagePhase } from "../scene/EyeContext";
+import { payPhase } from "../lib/eyeState";
 import { useToast } from "../components/Toast";
 
 export function Pay({ poolParam, commitmentParam }: { poolParam?: string; commitmentParam?: string }) {
@@ -25,9 +26,9 @@ export function Pay({ poolParam, commitmentParam }: { poolParam?: string; commit
   const [sig, setSig] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<Friendly | null>(null);
-  const scene = useScene();
+  const eye = useEye();
   const toast = useToast();
-  const bird = useRef(0);
+  const seen = useRef<string | undefined>(undefined);
 
   const commitment = parsed.ok ? parsed.commitment : null;
   // The payer's own lookup: the deposit is public and tied to the payer anyway, so a direct read is fine here.
@@ -44,19 +45,23 @@ export function Pay({ poolParam, commitmentParam }: { poolParam?: string; commit
   }, [refresh]);
   usePolling(refresh, 4000, deposit?.status === "pending" || (!!sig && !deposit));
 
-  // The flock follows this payment: it waits outside while in review, joins when accepted, flies back if declined.
+  // Your payment flies with the flock while it is in the pool; the eye blinks when it's approved and lets it go if declined.
+  const mine = !!deposit && (!!sig || (!!wallet.publicKey && deposit.payer.equals(wallet.publicKey)));
+  usePagePhase(payPhase(mine, deposit?.status));
   useEffect(() => {
-    if (!bird.current || !deposit) return;
+    if (!deposit || !mine) return;
+    const before = seen.current;
+    seen.current = deposit.status;
+    if (before !== "pending") return;
     if (deposit.status === "approved") {
-      scene.approve(bird.current);
+      eye.pulse();
       toast("Payment approved", { body: "The recipient can now withdraw it." });
     }
     if (deposit.status === "declined") {
-      scene.decline(bird.current);
-      toast("Payment declined", { body: "You can reclaim it from Sent payments.", tone: "warn" });
+      eye.eject();
+      toast("Payment declined", { body: "You can reclaim it from Activity.", tone: "warn" });
     }
-    if (deposit.status !== "pending") bird.current = 0;
-  }, [deposit, scene, toast]);
+  }, [deposit, mine, eye, toast]);
 
   if (!parsed.ok) {
     return (
@@ -85,7 +90,6 @@ export function Pay({ poolParam, commitmentParam }: { poolParam?: string; commit
       const signature = await sendWithWallet(connection, wallet, [depositIx({ payer: wallet.publicKey, pool: CONFIG.pool, mint: CONFIG.mint, commitment })]);
       setSig(signature);
       toast("Payment sent", { body: "It's pending screening now." });
-      bird.current = scene.arrive(`From ${shortAddress(wallet.publicKey.toBase58(), 4)}`);
       await Promise.all([refresh(), balances.refresh()]);
     } catch (e) {
       setErr(friendlyError(e));

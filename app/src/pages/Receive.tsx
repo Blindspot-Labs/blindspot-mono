@@ -12,6 +12,8 @@ import { createSavedNote, type SavedNote } from "../lib/notes";
 import { markBackedUp, markExported, storageIsFailing, updateNote, upsertNote } from "../lib/noteStore";
 import { useChain } from "../state/ChainContext";
 import { useNotes } from "../state/NotesContext";
+import { usePagePhase } from "../scene/EyeContext";
+import { requestPhase } from "../lib/eyeState";
 
 type Stage = { kind: "start" } | { kind: "save"; note: SavedNote } | { kind: "share"; note: SavedNote };
 
@@ -162,6 +164,7 @@ function ShareLink({ note, amount, onBack }: { note: SavedNote; amount: string; 
   const link = paymentLink(note.commitment);
   const { statuses } = useNotes();
   const s = statuses.get(note.commitment);
+  usePagePhase(requestPhase(s));
   const [label, setLabel] = useState(note.label ?? "");
   const canNotify = typeof Notification !== "undefined";
   const [perm, setPerm] = useState(canNotify ? Notification.permission : "denied");

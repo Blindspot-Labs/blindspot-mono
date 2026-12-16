@@ -14,6 +14,8 @@ import { extractNoteTexts } from "../lib/noteText";
 import { markExported, updateNote, upsertNote } from "../lib/noteStore";
 import { useChain } from "../state/ChainContext";
 import { useNotes } from "../state/NotesContext";
+import { usePagePhase } from "../scene/EyeContext";
+import { requestsPhase, type NoteStatusLike } from "../lib/eyeState";
 
 export function Notes() {
   const { pool, decimals } = useChain();
@@ -25,6 +27,7 @@ export function Notes() {
   const archived = notes.filter((n) => n.archived);
   const shown = showArchived ? archived : active;
   const ready = active.filter((n) => statuses.get(n.commitment) === "ready");
+  usePagePhase(requestsPhase(active.map((n) => statuses.get(n.commitment)).filter((s): s is NoteStatusLike => !!s)));
   const unprotected = active.filter((n) => !n.exported && statuses.get(n.commitment) !== "withdrawn" && statuses.get(n.commitment) !== "rejected");
 
   return (

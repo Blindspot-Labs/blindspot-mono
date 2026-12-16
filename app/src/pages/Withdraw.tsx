@@ -16,7 +16,8 @@ import { getRelayerQuote, relayerMode, submitToRelayer, type RelayerQuote } from
 import { sendWithWallet, waitForConfirmation } from "../lib/tx";
 import { useChain } from "../state/ChainContext";
 import { useNotes } from "../state/NotesContext";
-import { useScene } from "../scene/SceneContext";
+import { usePagePhase } from "../scene/EyeContext";
+import { withdrawPhase } from "../lib/eyeState";
 
 // PRD 6.6 step names.
 const STEP_LABELS = ["Reading the approved set", "Building proof", "Submitting to relayer", "Confirming"] as const;
@@ -46,7 +47,6 @@ export function Withdraw({ preselect }: { preselect?: string }) {
   const [quote, setQuote] = useState<RelayerQuote | null>(null);
   const [quoteErr, setQuoteErr] = useState<string | null>(null);
   const [steps, setSteps] = useState<StepState[] | null>(null);
-  const scene = useScene();
   const [proofMs, setProofMs] = useState<number | null>(null);
   const [err, setErr] = useState<Friendly | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -54,11 +54,11 @@ export function Withdraw({ preselect }: { preselect?: string }) {
   const [download, setDownload] = useState<DownloadProgress | null>(null);
   const toast = useToast();
   useEffect(() => onProvingProgress(setDownload), []);
+  usePagePhase(withdrawPhase(steps, !!result, !!err));
 
   useEffect(() => {
     prefetchProvingFiles();
-    return () => scene.setMode("idle");
-  }, [scene]);
+  }, []);
   useEffect(() => {
     if (!picked && ready.length) setPicked(preselect && ready.some((n) => n.commitment === preselect) ? preselect : ready[0].commitment);
   }, [ready, picked, preselect]);
@@ -163,7 +163,6 @@ export function Withdraw({ preselect }: { preselect?: string }) {
 
         current = 1;
         mark(1, "active");
-        scene.setMode("proving");
         const proof = await proveInWorker({ nullifier: note.nullifier, secret: note.secret, leaves, recipient: check.address.toBytes(), relayer: quote.address.toBytes(), fee: quote.fee });
         setProofMs(proof.ms);
         if (!isKnownRoot(fresh, proof.root)) {
@@ -174,7 +173,6 @@ export function Withdraw({ preselect }: { preselect?: string }) {
           throw new Error("The approved set changed while building the proof.");
         }
         mark(1, "done");
-        scene.setMode("idle");
 
         current = 2;
         mark(2, "active");
@@ -205,8 +203,6 @@ export function Withdraw({ preselect }: { preselect?: string }) {
         if (relayerMode === "http") await waitForConfirmation(connection, signature);
         mark(3, "done");
 
-        scene.setMode("celebrate");
-        scene.depart(`To ${shortAddress(check.address.toBase58(), 4)} · ${formatUnits(pool.depositAmount - quote.fee, decimals)} ${TOKEN_SYMBOL}`, true);
         setResult({ signature, received: pool.depositAmount - quote.fee, destination: check.address.toBase58(), mock: relayerMode === "mock", crowd: fresh.nextLeafIndex });
         toast(relayerMode === "mock" ? "Test run complete" : "Withdrawal complete", { body: `${formatUnits(pool.depositAmount - quote.fee, decimals)} ${TOKEN_SYMBOL} to ${shortAddress(check.address.toBase58(), 4)}` });
         void refreshNotes();
@@ -214,7 +210,6 @@ export function Withdraw({ preselect }: { preselect?: string }) {
         return;
       }
     } catch (e) {
-      scene.setMode("idle");
       mark(current, "error");
       setErr(friendlyError(e));
     }

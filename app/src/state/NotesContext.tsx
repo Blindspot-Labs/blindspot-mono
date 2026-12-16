@@ -7,7 +7,7 @@ import type { SavedNote } from "../lib/notes";
 import { usePoolNotes } from "../lib/noteStore";
 import { usePolling } from "../hooks/usePolling";
 import { useChain } from "./ChainContext";
-import { useScene } from "../scene/SceneContext";
+import { useEye } from "../scene/EyeContext";
 import { useToast } from "../components/Toast";
 
 interface NotesState {
@@ -64,11 +64,10 @@ export function NotesProvider({ children }: { children: ReactNode }) {
   });
   usePolling(refresh, 6000, open && chainStatus === "ready");
 
-  // Notify when a request changes state, and show it in the flock: in review waits outside, accepted joins, declined flies back.
-  const scene = useScene();
+  // Notify when a request changes state, and let the eye react: a blink when it arrives or is approved, your bird leaves if declined.
+  const eye = useEye();
   const toast = useToast();
   const prev = useRef(new Map<string, NoteStatus>());
-  const birdIds = useRef(new Map<string, number>());
   useEffect(() => {
     if (!snapshot) return;
     for (const [commitment, s] of statuses) {
@@ -76,26 +75,22 @@ export function NotesProvider({ children }: { children: ReactNode }) {
       if (before === s) continue;
       if (before !== undefined) {
         if (s === "pending") {
-          birdIds.current.set(commitment, scene.arrive("Payment to you", true));
+          eye.pulse();
           toast("Payment received", { body: "It's pending screening. You can withdraw once it's approved.", tone: "info", ms: 5000 });
           notify("Payment received", "A payment to one of your requests is pending screening.", commitment);
         }
         if (s === "ready") {
           notify("Ready to withdraw", "A payment to one of your requests was approved.", commitment);
           toast("Ready to withdraw", { body: "A payment to one of your requests was approved.", ms: 5000 });
-          const id = birdIds.current.get(commitment);
-          if (id) scene.approve(id);
-          else scene.arrive("Payment to you", true, false);
+          eye.pulse();
         }
         if (s === "rejected") {
           toast("Payment didn't go through", { body: "Screening declined it. The payer gets their money back.", tone: "warn", ms: 6000 });
-          const id = birdIds.current.get(commitment);
-          if (id) scene.decline(id);
+          eye.eject();
         }
       }
       prev.current.set(commitment, s);
     }
-    scene.setHasMine([...statuses.values()].includes("ready"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statuses, snapshot]);
 

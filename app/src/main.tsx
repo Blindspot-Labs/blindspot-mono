@@ -6,7 +6,6 @@ import { StrictMode, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
 import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
-import { SceneProvider } from "./scene/SceneContext";
 import { EyeProvider } from "./scene/EyeContext";
 import { ToastProvider } from "./components/Toast";
 import { CONFIG } from "./config";
@@ -23,13 +22,11 @@ function Root() {
         <WalletModalProvider>
           <ToastProvider>
             <EyeProvider>
-              <SceneProvider>
-                <ChainProvider>
-                  <NotesProvider>
-                    <App />
-                  </NotesProvider>
-                </ChainProvider>
-              </SceneProvider>
+              <ChainProvider>
+                <NotesProvider>
+                  <App />
+                </NotesProvider>
+              </ChainProvider>
             </EyeProvider>
           </ToastProvider>
         </WalletModalProvider>

@@ -1,10 +1,7 @@
-import { useEffect } from "react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { CONFIG } from "./config";
 import { useHashRoute } from "./hooks/useHashRoute";
 import { useChain } from "./state/ChainContext";
-import { useScene } from "./scene/SceneContext";
-import { useDemoMode } from "./hooks/useDemoMode";
 import { useScrolled } from "./hooks/useMotion";
 import { Wordmark } from "./components/Wordmark";
 import { PoolCard } from "./components/PoolCard";
@@ -18,19 +15,7 @@ import { Button, Notice, Panel } from "./components/ui";
 
 export default function App() {
   const [page, ...rest] = useHashRoute();
-  const { status, error, pool } = useChain();
-  const scene = useScene();
-  // Home: the flock is the picture on the right. App pages: it moves into the right margin, beside the form.
-  useEffect(() => (page ? scene.setFocus(0.85, 0.72) : scene.setFocus(0.73, 1)), [page, scene]);
-  // One bird per accepted payment would look empty on a young pool, so the drawing is scaled; the real number is always printed.
-  const accepted = pool?.nextLeafIndex ?? 0;
-  useEffect(() => scene.setFlockSize(700 + 80 * accepted), [accepted, scene]);
-  const demo = useDemoMode(scene);
-  // Past the hero, the flock steps back so the content below leads.
-  const far = useScrolled(520);
-  useEffect(() => {
-    document.documentElement.classList.toggle("is-far", far);
-  }, [far]);
+  const { status, error } = useChain();
 
   let content;
   if (status === "wrong-cluster") {
@@ -63,7 +48,6 @@ export default function App() {
     <div className={`shell ${!page ? "shell--home" : ""}`}>
       <div className="ribbon" role="note">
         <b>DEVNET</b> Devnet proof of concept. Test USDC only. Development trusted setup, not audited.
-        {demo && <i className="ribbon__demo" title="Shift+D to turn off">Demo animation</i>}
       </div>
       <Header page={page} />
       {page ? (
